@@ -4,19 +4,20 @@
 <link rel="icon" href="site/icon.png"><link rel="stylesheet" href="site/font.css">
 <style>
 * { box-sizing: border-box; } html { background: #04070f; } body { margin: 0; color: #f0efec; font: 17px/1.7 Song, "Songti SC", SimSun, serif; -webkit-font-smoothing: antialiased; }
-.hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: max(14svh, 70px) 24px 54px; background: #04070f url(site/hero.webp) 52% 0 / cover; position: relative; }
-h1 { margin: 0; width: min(760px, 86vw); } h1 img { display: block; width: 100%; height: auto; }
+.hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: max(14svh, 70px) 24px 54px; background: #02050c; position: relative; overflow: hidden; } .hero.still { background: #04070f url(site/hero.webp) 52% 0 / cover; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; animation: come 1.2s; } @keyframes come { from { opacity: 0; } } .hero > :not(canvas) { position: relative; }
+h1 { margin: 0; width: min(760px, 86vw); opacity: 0; } .still h1 { opacity: 1; } h1 img { display: block; width: 100%; height: auto; }
 .get { margin-top: auto; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
 .get a, .get button { font: 600 17px/1 Song, "Songti SC", SimSun, serif; color: #f0efec; text-decoration: none; padding: 19px 30px; min-width: 190px; text-align: center; border: 1px solid #f0efec8c; background: #060b16a6; cursor: pointer; transition: background .2s, color .2s; }
 .get a:hover, .get button:hover, .get .mine { background: #f0efec; color: #0a1422; } .get.any:hover .mine:not(:hover) { background: #060b16a6; color: #f0efec; } .get :focus-visible { outline: 2px solid #e0b074; outline-offset: 3px; }
-.cred { position: absolute; right: 16px; bottom: 12px; font-size: 12px; opacity: .6; }
+.hero > .cred { position: absolute; right: 16px; bottom: 12px; font-size: 12px; opacity: .6; }
 .how { background: #f6f3ea; color: #1f1c1a; } .how > div { max-width: 980px; margin: auto; padding: 84px 30px 96px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 h2 { font-weight: 600; font-size: 25px; line-height: 1.35; margin: 0 0 20px; } ol { margin: 0; padding: 0; list-style: none; counter-reset: n; } li { counter-increment: n; display: grid; grid-template-columns: 34px 1fr; padding: 13px 0; border-top: 1px solid #0002; } li::before { content: counter(n); font-weight: 600; color: #9a5b3c; }
 .chip { margin: 20px 0 0; padding-top: 13px; border-top: 1px solid #0002; } footer { background: #f6f3ea; text-align: center; padding: 0 0 46px; } footer a { color: #7a4a33; text-underline-offset: 4px; }
-@media (max-width: 760px) { .hero { background-position: 56% 0; } .get { flex-direction: column; width: 100%; max-width: 330px; } .how > div { grid-template-columns: 1fr; gap: 54px; padding: 58px 24px 64px; } }
+@media (max-width: 760px) { .hero.still { background-position: 56% 0; } .get { flex-direction: column; width: 100%; max-width: 330px; } .how > div { grid-template-columns: 1fr; gap: 54px; padding: 58px 24px 64px; } }
 [hidden] { display: none !important; }
 </style></head><body>
-<main class="hero"><h1><img src="site/said.webp" width="1426" height="364" alt="Per aspera ad astra 循此苦旅，以达繁星"></h1>
+<main class="hero" id="hero"><h1><img src="site/said.webp" width="1426" height="364" alt="Per aspera ad astra 循此苦旅，以达繁星"></h1><noscript><style>.hero { background: #04070f url(site/hero.webp) 52% 0 / cover; } h1 { opacity: 1; }</style></noscript>
 <nav class="get any" id="get"><a id="win" href="https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Windows.exe">Windows</a><a id="m" href="https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-M.dmg">Mac（M 芯片）</a><a id="intel" href="https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-Intel.dmg">Mac（Intel）</a></nav>
 <div class="get" id="phone" hidden><button id="copy">复制网址，到电脑上打开</button></div><span class="cred">ESO/S. Brunier</span></main>
 <section class="how"><div>
@@ -30,4 +31,22 @@ if (/Android|iPhone|iPad|Mobile/.test(ua) || /Mac/.test(ua) && navigator.maxTouc
   $('copy').onclick = async () => { const u = location.href.split('#')[0]; try { await navigator.clipboard.writeText(u); } catch { const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } $('copy').textContent = '复制好了'; };
 } else if (/Windows/.test(ua)) mine('win');
 else if (/Mac/.test(ua)) { const h = navigator.userAgentData?.getHighEntropyValues; h ? navigator.userAgentData.getHighEntropyValues(['architecture']).then((v) => mine(v.architecture === 'x86' ? 'intel' : 'm')) : mine('m'); }
+</script>
+<script type="module">
+import { snow } from './snow.js';
+// 星海和软件欢迎页是同一份画法。窄屏把句子拆开；滚过去、切走了就停；画不出来、不要动画的，放一张静的
+const el = document.getElementById('hero'); let run = 0, raf = 0, wide = 0, tall = 0, seen = true, tick, cur, mx = -999, my = -999, wait;
+const go = () => { cancelAnimationFrame(raf); if (tick && seen && !document.hidden) raf = requestAnimationFrame(tick); };
+async function grow(t = 0) {
+  const me = ++run, W = wide = el.clientWidth, H = tall = el.clientHeight, k = Math.min(2, devicePixelRatio || 1), slim = W < 720, c = Object.assign(document.createElement('canvas'), { width: W * k, height: H * k, ariaHidden: 'true' });
+  const en = (t) => ({ t, font: 'En-bold, Palatino, serif', z: 1, art: 'bold' }), han = (t) => ({ t, font: 'Huiwen, Song, serif', z: slim ? .78 : .8 }), say = slim ? [en('Per aspera'), en('ad astra'), han('循此苦旅，'), han('以达繁星')] : [en('Per aspera ad astra'), han('循此苦旅，以达繁星')];
+  const G = await snow(el, c, { say, fit: slim ? { mid: .3, wide: .82, max: .15 } : {}, W, H, k }); if (me !== run || !G) return G?.drop(); el.querySelector('canvas')?.remove(); cur?.drop(); cur = G; el.prepend(c);
+  let last = 0, x = -999, y = -999; tick = (n) => { t += last ? Math.min(.05, (n - last) / 1000) : 0; last = n; if (x < -900 || mx < -900) { x = mx; y = my; } x += (mx - x) * .16; y += (my - y) * .16; G.draw(t, 0, x, y); raf = requestAnimationFrame(tick); }; go();
+}
+const start = (t) => grow(t).catch((e) => { console.warn(e); el.classList.add('still'); });
+if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.createElement('canvas').getContext('webgl')) el.classList.add('still'); else {
+  el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }); for (const n of ['pointerleave', 'pointercancel']) el.addEventListener(n, () => { mx = my = -999; });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(el); document.addEventListener('visibilitychange', go);
+  addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (el.clientWidth !== wide || Math.abs(el.clientHeight - tall) > 120) start(9); }, 250); }); start(0);
+}
 </script></body></html>

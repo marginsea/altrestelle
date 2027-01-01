@@ -22,9 +22,9 @@ const F = `precision highp float;varying vec4 c;varying float blur_;void main(){
 const PV = `precision highp float;attribute vec4 m;uniform vec2 box,far_;varying vec2 uv;void main(){vec2 p=m.xy-far_*1.2;uv=m.zw;gl_Position=vec4(p.x/box.x*2.-1.,1.-p.y/box.y*2.,0.,1.);}`;
 const PF = `precision highp float;varying vec2 uv;uniform sampler2D pic;uniform float t,out_;void main(){float o=abs(uv.y*2.-1.);vec3 c=texture2D(pic,uv).rgb;float come=smoothstep(0.,1.,(t-2.5-uv.x*1.15-o*.5)/1.7);float edge=(1.-smoothstep(.55,1.,o))*smoothstep(0.,.05,uv.x)*(1.-smoothstep(.93,1.,uv.x));float flash=1.+.9*exp(-pow((t-3.3-uv.x*1.15)/.5,2.));float l=dot(c,vec3(.3,.5,.2));c=mix(c,c*vec3(1.02,.84,.62),smoothstep(.35,.95,l))*mix(1.12,.8,smoothstep(.25,.95,l));gl_FragColor=vec4(c*come*edge*flash*(1.+.05*sin(t*.5+uv.x*7.))*(1.-out_),1.);}`;
 
-export async function snow(el, cv, { say, W, H, k, seed = Math.random() * 1e9 }) {
+export async function snow(el, cv, { say, fit, W, H, k, seed = Math.random() * 1e9 }) {
   let s = (seed % 2147483646 | 0) + 1; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, r = (a, b) => mix(a, b, rnd()), bell = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.0; rnd(); rnd();
-  const ink = getComputedStyle(el).color.match(/[\d.]+/g).slice(0, 3).map(Number), { G } = await typeset(say, { W, H, k, ink, rnd, mid: .4, max: .06 });
+  const ink = getComputedStyle(el).color.match(/[\d.]+/g).slice(0, 3).map(Number), { G } = await typeset(say, { W, H, k, ink, rnd, mid: .4, max: .06, ...fit });
   const peak = new Image(); peak.src = 'art/dawn/peak.webp'; const sky0 = new Image(); sky0.src = 'art/dawn/galaxy.webp'; await Promise.all([peak.decode(), sky0.decode()]); if (!el.isConnected) return null;
   const pw = Math.max(W, H * .72 * peak.width / peak.height) * 1.02, ph = pw * peak.height / peak.width, top = Math.max(H * .57 - ph * RIDGE, H * 1.005 - ph), left = (W - pw) / 2, ridge = top + ph * RIDGE, unit = Math.min(W, H * 1.6);
   // 山压暗，只让山顶的光柱照亮近处的雪，越往两边越沉进夜里
