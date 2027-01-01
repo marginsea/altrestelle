@@ -1,0 +1,3 @@
+https://github.com/Leolty/purrsor　docs/page/cat.js、data.js，版本 cad959ba27cc8e372008ab83360f9e87d3210be6，一字没改。
+代码是 MIT 许可，见 LICENSE。作者写明：猫的主意和样子来自 @bitan_builds 的 Cat cursor（catcursor.space，收费）。
+自己用没问题；要把阅读器发给别人，先问问 @bitan_builds，或者换成自己画的猫。

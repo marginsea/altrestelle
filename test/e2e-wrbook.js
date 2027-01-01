@@ -1,0 +1,52 @@
+// 微信读书当一本书来读：画布、文章、笔记、分格、时间都在。静默，不连外网，网页是假的。用法：electron test/e2e-wrbook.js [截图目录]
+const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-wb-')), shots = process.argv[2], PORT = 18000 + process.pid % 20000, now = Math.floor(Date.now() / 1000);
+Object.assign(process.env, { READER_QUIET: '1', READER_HOME: path.join(dir, 'home'), READER_GATE: `http://127.0.0.1:${PORT}/` });
+const { app, BrowserWindow, session } = require('electron');
+const lines = ['生命的泥委弃在地面上', '我自爱我的野草'];
+http.createServer((q, r) => { let b = ''; q.on('data', (c) => { b += c; }).on('end', () => { const x = b ? JSON.parse(b) : {}; r.setHeader('content-type', 'application/json');
+  r.end(JSON.stringify({ '/shelf/sync': { books: ['野草', '呐喊'].map((title, i) => ({ bookId: String(70 + i), title, author: '鲁迅', readerLink: `https://weread.qq.com/web/reader/b${i}`, readUpdateTime: now })), albums: [] }, '/book/chapterinfo': { chapters: [{ chapterUid: 1, title: '题辞', level: 1 }] }, '/book/bestbookmarks': { chapters: [{ chapterUid: 1, title: '题辞' }], items: ['当我沉默着的时候，我觉得充实；我将开口，同时感到空虚。', '过去的生命已经死亡。', '我自爱我的野草，但我憎恶这以野草作装饰的地面。', '地火在地下运行，奔突。'].map((t, i) => ({ markText: t, totalCount: 100 - i, chapterUid: 1 })) }, '/review/list': { reviewsHasMore: 0, reviews: [1, 2, 3].map((i) => ({ idx: i, review: { review: { content: `第 ${i} 条点评，写得不长不短。`, star: 80 } } })) }, '/book/bookmarklist': { updated: x.bookId === '70' ? lines.map((markText, i) => ({ bookmarkId: 'm' + i, chapterUid: 1, range: `${i * 10}-${i * 10 + 9}`, markText, createTime: now - 9 + i })) : [], chapters: [{ chapterUid: 1, title: '题辞' }] }, '/review/list/mine': { reviews: [], hasMore: 0 }, '/book/getprogress': { book: { progress: 42 } } }[x.api_name] ?? { errcode: -1 })); }); }).listen(PORT, '127.0.0.1');
+const real = globalThis.fetch; globalThis.fetch = (u, o) => new URL(u).hostname === '127.0.0.1' ? real(u, o) : Promise.reject(new Error('外网'));
+require('../src/main');
+const z = (t) => new Promise((r) => setTimeout(r, t));
+let w, still, bad = 0;
+const js = (s) => w.webContents.executeJavaScript(`(async()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],{S,panes}=window.app;${s}})()`);
+const until = async (s, what, ms = 8000) => { for (const t = Date.now(); Date.now() - t < ms; await z(40)) { const v = typeof s === 'function' ? await s() : await js(`return ${s}`).catch(() => 0); if (v) return v; } throw new Error('等不到：' + what); };
+const ok = (v, what) => { if (!v) bad++; console.log(v ? '  ✓' : '  ✗', what); };
+const click = (t, scope = 'body') => js(`const b=$$(${JSON.stringify(scope)}+' button').find(b=>b.textContent.startsWith(${JSON.stringify(t)})&&b.offsetParent);if(!b)throw Error('没有按钮 ${t}');b.click()`);
+const web = () => w.contentView.children.find((v) => v.webContents && v.webContents !== w.webContents);
+// 网页那一层正好盖住“书”这一格
+const fits = async () => { const v = web()?.getBounds(), r = await js(`const r=$('.webpage')?.getBoundingClientRect();return r&&[r.x,r.y,r.width,r.height]`); return !!v && !!r && [v.x, v.y, v.width, v.height].every((n, i) => Math.abs(n - r[i]) <= 1) && v.width > 200; };
+const gone = () => { const v = web()?.getBounds(); return !v || !v.width; };
+// 网页在另一层，截图里看不见：把它那张照片贴进去再拍
+const snap = async (n) => { if (!shots) return; await z(500); const v = web(), b = v?.getBounds(); if (b?.width) { const p = still.toDataURL(); await js(`const i=new Image();i.id='fakeweb';i.src=${JSON.stringify(p)};i.style.cssText='position:absolute;inset:0;width:100%;height:100%';$('.webpage').append(i);await i.decode()`); } await z(120); fs.writeFileSync(path.join(shots, n + '.png'), (await w.webContents.capturePage()).toPNG()); await js(`$('#fakeweb')?.remove()`); };
+
+app.whenReady().then(async () => {
+  setTimeout(() => { console.log('超时'); app.exit(2); }, 60000);
+  session.fromPartition('persist:weread').protocol.handle('https', () => new Response(`<meta charset=utf-8><body style="font:19px/2 serif;margin:40px"><h2>题辞</h2>${'<p>当我沉默着的时候，我觉得充实；我将开口，同时感到空虚。</p>'.repeat(14)}`, { headers: { 'content-type': 'text/html' } }));
+  try {
+    w = BrowserWindow.getAllWindows()[0]; w.setContentSize(1360, 860); const errors = []; w.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); });
+    await until('window.app?.ready', '界面'); await js(`await window.api.wrSetKey('wrk-test');await window.api.wrShelf();await window.app.reload();await window.app.openBook('wr70')`);
+    { const t = new BrowserWindow({ show: false, width: 1100, height: 760, webPreferences: { partition: 'persist:weread', backgroundThrottling: false } }); await t.loadURL('https://weread.qq.com/x'); await z(300); still = await t.webContents.capturePage(); t.destroy(); await until(() => web(), '网页层'); web().webContents.capturePage = async () => still; } // 从没显示过的窗口拍不了里面那一层，用一张同样的代替
+    console.log('翻开'); await until(`S.at==='read'&&S.reader?.web&&$$('#wrRail .slip').length===2`, '取回两条划线'); await until(fits, '网页摆好'); ok(true, '网页摆在“书”那一格，划线在右边'); await snap('b1-翻开');
+    ok(await js(`const t=$$('#bar button').filter(b=>b.offsetParent).map(b=>b.textContent);return ['书架','笔记','画布','取回划线','分格','问书','版式','更多'].every(k=>t.includes(k))&&!t.includes('目录')`), '顶上的按钮齐，用不上的不露');
+    console.log('画布'); await click('画布', '#bar'); await until(`$('#boardPane').offsetParent`, '画布开了'); await until(fits, '网页让开'); ok(true, '画布在旁边，网页跟着变窄');
+    await click('空白画布', '#boardPane'); await until('window.app.board.m', '空白画布'); await js(`const id=[...S.ex.keys()][0];await window.app.board.addEx(id,null)`); await until(`window.app.board.m.nodes.some(n=>n.ex)`, '卡片进画布'); ok(true, '微信读书的句子放得进画布'); await snap('b2-画布'); await click('画布', '#bar'); await until(fits, '关掉画布');
+    console.log('导图'); await js('window.app.cmd.map()'); await until(`window.app.canvas.m?.nodes.filter(n=>n.ex).length===2`, '导图长出来'); ok(true, '导图自己长出来'); await js('window.app.cmd.map()'); await until(`!$('#mapPane').offsetParent`, '收起');
+    console.log('文章和笔记'); await js('window.app.cmd.essays()'); await until(`$('#essayPane').offsetParent`, '文章'); await click('新写一篇', '#essayPane'); await until(`window.app.essay.e?.bookId==='wr70'`, '新文章'); ok(true, '能在旁边写文章'); await snap('b3-文章'); await js('window.app.cmd.essays()');
+    await click('笔记', '#bar'); await until(`$$('#memoPane .ecard').length===2`, '笔记'); ok(true, '划线自己进笔记'); lines.push('但我坦然，欣然'); await click('取回划线', '#bar'); await until(`$$('#memoPane .ecard').length===3`, '新划的'); ok(await js(`return S.book===S.books.get('wr70')&&S.wr===S.book`), '那边新划的，取回来就进笔记'); await snap('b4-笔记'); await click('笔记', '#bar'); await until(fits, '收起笔记');
+    console.log('时间'); await js('window.app.clock.toggle()'); await until(`$('#clock').offsetParent`, '时间'); await until(gone, '展开时网页让一让'); await snap('b5-时间'); await js(`window.app.clock.go('run')`); await until(fits, '走起来'); ok(await js(`return /^\\d\\d:\\d\\d/.test($('.cknum').textContent)`), '时间能走，网页回来了'); await js(`window.app.clock.go('off')`);
+    console.log('单子压在网页上'); await click('分格', '#bar'); await until(gone, '网页换成照片'); ok(await js(`return !$('.webpage canvas').hidden&&$('.webpage canvas').width>200`), '单子不会被网页挡住，底下是照片'); await snap('b6-分格'); ok(await js(`const t=$$('#look .r button').map(b=>b.textContent);return t.includes('画布')&&t.includes('文章')&&!t.includes('目录')&&!t.includes('共读')`), '分格里能挑的都对'); await js(`$('#look').hidden=true`); await until(fits, '网页回来'); ok(await until(`$('.webpage canvas').hidden`, '照片撤了'), '收起单子，网页回来，照片撤掉');
+    await click('更多', '#bar'); await until(`!$('#pop').hidden`, '更多'); ok(await js(`const t=$$('#pop button').map(b=>b.textContent);return ['文章','时间'].every(k=>t.includes(k))&&!!$('#mapBtn').offsetParent`), '顶上有导图，更多里有文章、时间'); await snap('b7-更多'); await js(`document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await until(fits, '收起更多');
+    console.log('删掉'); const n = await js('return S.ex.size'); await click('删掉', '#wrRail'); await until(`S.ex.size===${n - 1}&&$$('#wrRail .slip').length===${n - 1}`, '删掉'); await click('撤销', '#toast'); await until(`S.ex.size===${n}`, '撤销'); ok(true, '右边的卡片直接删，能撤销'); ok(await fits(), '提示不遮网页，网页不动');
+    console.log('拉宽'); { const spread = () => js(`const l=$('#wrRail'),r=l.getBoundingClientRect(),p=$('#rail').getBoundingClientRect(),k=[...l.children].filter(e=>e.offsetParent&&e.localName!=='select').map(e=>e.getBoundingClientRect());return {rail:Math.round(p.width),list:Math.round(r.width),cols:new Set(k.map(q=>Math.round(q.left))).size,over:k.some(q=>q.right>p.right+1),tall:l.clientHeight>60}`), old = await js('return JSON.stringify(panes.tree)');
+      for (const [p, n] of [[.45, 2], [.62, 1], [.8, 1]]) { await js(`panes.set({d:'r',p:${p},a:'book',b:{d:'c',p:.5,a:'cards',b:'memo'}})`); await z(500); for (const t of ['我的', '热门划线', '点评']) { await click(t, '#wrTabs'); await z(250); const o = await spread(); ok(Math.abs(o.list - o.rail) < 3 && !o.over && o.tall && o.cols >= Math.min(n, 2), `${o.rail} 宽，${t}铺满这一格 ` + JSON.stringify(o)); if (t === '热门划线') ok(await js(`const h=$('#wrRail .hot');return !!h&&getComputedStyle(h).backgroundImage==='none'`), '热门划线不发黄'); await snap(`w-${p}-${t}`); } }
+      await click('我的', '#wrTabs'); await js(`panes.set(${old})`); await until(fits, '摆回去'); }
+    console.log('铺满和换书'); await js(`window.app.cmd.board()`); await until(`$('#boardPane').offsetParent`, '画布'); await js(`window.app.board.h.full(true)`); await until(gone, '画布铺满时网页藏起来'); await js(`window.app.board.h.full(false)`); await until(fits, '不铺满就回来'); ok(true, '画布能铺满'); await js(`window.app.cmd.board()`);
+    await js(`await window.app.openBook('wr71')`); await until(fits, '第二本'); ok(await js(`return S.book.id==='wr71'&&$('#name').textContent==='呐喊'&&!$$('#wrRail .slip').length`), '换一本，右边跟着换');
+    await js('window.app.goShelf()'); await z(300); ok(!web() && await js(`return S.wr===undefined&&!S.reader`), '回书架，网页收干净'); await js('window.app.cmd.wrWeb()'); await until(() => web()?.getBounds().width > 900, '首页'); ok(await js(`return S.at==='weread'`), '微信读书首页照旧'); await js('window.app.goShelf()'); await z(200); ok(!web(), '首页也收得干净');
+    ok(!errors.length, '没有报错 ' + errors.slice(0, 2).join(' | '));
+  } catch (e) { bad++; console.log('  ✗', e.message); await snap('出错').catch(() => {}); }
+  try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 60 }); } catch { /* 还有文件在写，留给系统清 */ }
+  console.log(bad ? `${bad} 处不对` : '全部通过'); app.exit(bad ? 1 : 0);
+});

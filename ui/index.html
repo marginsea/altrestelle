@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>阅读器</title>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="posters.css"><link rel="stylesheet" href="/vendor/foliate-js/vendor/pdfjs/text_layer_builder.css"><link rel="stylesheet" href="cat.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="dawn.css"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="map.css"><link rel="stylesheet" href="board.css"><link rel="stylesheet" href="essay.css"><link rel="stylesheet" href="wechat.css"><link rel="stylesheet" href="tome.css"><link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="words.css"><link rel="stylesheet" href="douban.css"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="stack.css"></head>
+<body data-at="shelf">
+<div id="dawn" aria-hidden="true"></div>
+<main id="shelf" class="screen"><section id="lead"></section><section id="right">
+  <nav class="top"><h1 id="shelfName">书架</h1><input id="seek" type="search" placeholder="找书" aria-label="找书"><button data-do="clubGo" id="clubBtn" hidden></button><button data-do="friends" id="frBtn" hidden></button><button data-do="cards">卡片</button><button data-do="essays">文章</button><button data-do="add" id="addBtn">加书</button><button data-do="more" id="moreBtn">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav>
+  <section id="piles" aria-label="几摊 PDF" hidden></section>
+  <div id="cols"><section id="mine" aria-label="我的书"><header class="colhead"><h2>我的书</h2><button data-do="wrLink" id="wrLink" hidden>连上微信读书</button></header><div class="sift"><span id="ownStates" class="states"></span></div><div id="own" class="books"></div></section><div id="split" role="separator" aria-orientation="vertical" title="拖动改宽窄，双击还原"></div>
+  <section id="stack" aria-label="微信读书" hidden><header class="colhead"><h2>微信读书</h2><span class="gap"></span><button data-do="gather" id="gatherBtn" hidden></button><select id="cate" aria-label="分类"></select></header><div id="sift" class="sift"><span id="states" class="states"></span></div><div id="covers" class="books"></div></section></div></section></main>
+
+<main id="read" class="screen" hidden>
+  <div id="strip" hidden></div>
+  <header id="bar"><button data-do="shelf">书架</button><button data-do="toc">目录</button><button data-do="tome" id="name" title="这本书的页面"></button><button data-do="bookmark" id="ribbon" aria-pressed="false">书签</button><button data-do="moreOne" id="moreOne" title="再开一份 PDF，两份一起看" hidden>再开一份</button><button data-do="sync" id="syncBtn" title="两边一起往下走" aria-pressed="false" hidden>一起翻</button><button data-do="note" id="noteBtn" title="这本书的笔记　⌘L">笔记</button><button data-do="map" id="mapBtn" aria-pressed="false">导图</button><button data-do="board" id="boardBtn" aria-pressed="false">画布</button><button data-do="cells" id="cellsBtn">分格</button><button data-do="wrMarks" id="wrTake">取回划线</button><button data-do="askBook">问书</button><button data-do="paper" id="paperBtn" title="先扫一遍、一页纸、论证、公式、并排、脉络" hidden>论文</button><button data-do="clubGo" id="clubBar" hidden></button><button data-do="look">版式</button><button data-do="barMore" id="barMore">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></header>
+  <aside id="drawer" hidden><nav><button data-tab="toc">目录</button><button data-tab="marks">书签</button><button data-tab="notes">摘录</button><button data-tab="find">找</button><button data-do="closeDrawer" class="end">收起</button></nav><form id="findForm" hidden><input id="q" type="search" placeholder="在这本书里找" aria-label="在这本书里找"></form><div id="list"></div></aside>
+  <button class="turn left" data-do="prev" aria-label="上一页"></button><div id="page"></div><button class="turn right" data-do="next" aria-label="下一页"></button><div id="pencil"></div>
+  <aside id="rail" aria-label="页边"></aside><aside id="tocPane" aria-label="目录" hidden></aside><section id="mapPane" aria-label="导图" hidden></section><section id="boardPane" aria-label="画布" hidden></section><section id="essayPane" aria-label="文章" hidden></section><section id="memoPane" aria-label="笔记" hidden></section><section id="clubPane" aria-label="共读" hidden></section><canvas id="clubInk" aria-hidden="true" hidden></canvas>
+  <aside id="peek" aria-label="点到的引文、图表或公式" hidden></aside><div id="pmini" hidden></div>
+  <footer id="foot"><button id="backBtn" data-do="leapBack" hidden>回到刚才那里</button><span id="chapter"></span><input id="seekbar" type="range" min="0" max="1000" aria-label="进度"><div id="clock" role="group" aria-label="番茄钟" hidden></div><span id="percent"></span></footer>
+</main>
+
+<main id="desk" class="screen" hidden><aside id="deskLead" aria-label="这一摊"></aside><section id="deskRight"><nav class="top"><h1>摊开</h1><button data-do="deskAdd" id="deskAdd">加 PDF</button><button data-do="shelf">书架</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="sheets"></div></section></main>
+
+<main id="cards" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><select id="which" aria-label="哪本书"></select><input id="cardSeek" type="search" placeholder="找一句话" aria-label="找一句话"><span class="gap"></span><button data-do="shuffle">随便翻翻</button><button data-do="cardsMore" id="cardsMore">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="wall"></div><div id="deck" hidden></div></main>
+
+<main id="essays" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><input id="essaySeek" type="search" placeholder="找文章" aria-label="找文章"><span class="gap"></span><button data-do="essayRead">读入文字稿</button><button data-do="essayNew">新写一篇</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="essayList"></div></main>
+<main id="essay" class="screen" hidden></main>
+<main id="words" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><select aria-label="哪本书"></select><input id="wordSeek" type="search" placeholder="找一个词" aria-label="找一个词"><span class="gap"></span><button data-do="wordsOut">导出到 Anki</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div class="wtabs"></div><div id="wordList"></div></main>
+
+<main id="douban" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><input id="dbSeek" type="search" placeholder="找书" aria-label="在豆瓣书单里找"><span class="gap"></span><button data-do="dbMore" id="dbMore">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div class="dbnow" role="status" hidden></div><div class="wtabs"></div><div id="dbList"></div></main>
+<main id="tome" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><span id="tomeName"></span><span class="gap"></span><button data-do="tomeRead" id="tomeRead">接着读</button><button data-do="tomeMore" id="tomeMore">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav></main>
+
+<main id="map" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><button data-do="tomeOfMap" id="mapBook" title="这本书的页面"></button><span class="gap"></span><button data-do="mapRead" id="mapRead">翻开书</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav></main>
+
+<main id="weread" class="screen" hidden><header><button data-do="shelf">书架</button><span id="wrName"></span><span class="gap"></span><button data-do="wrKey" id="wrKeyBtn">自己填密钥</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></header><div id="wrPage"><p id="wrMsg"></p></div><aside id="wrSide"><div id="wrTalk"><button data-do="explainCopied" class="solid">讲讲刚复制的</button></div><nav id="wrTabs" hidden></nav><div id="wrRail" aria-label="摘录"></div></aside></main>
+
+<main id="paper" class="screen" hidden></main>
+
+<main id="year" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><span class="gap"></span><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="yearIn"></div></main>
+
+<main id="hall" class="screen" hidden><section id="hallSide"><div class="art"></div><div class="in" id="hallMine"></div></section><section id="hallMain"><nav class="top"><button data-do="shelf">书架</button><span class="gap"></span><button data-do="friends">书友</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="rooms"></div></section></main>
+
+<main id="friends" class="screen" hidden><section id="frSide"><div class="art"></div><div class="in" id="frWho"></div></section><section id="frMain"><nav class="top"><button data-do="shelf">书架</button><span class="gap"></span><button data-do="hall">共读</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="gifts"></div></section></main>
+
+<aside id="talk" hidden aria-label="讲解"></aside>
+<div id="big" hidden role="dialog" aria-label="卡片"></div>
+<div id="poem" hidden role="dialog" aria-label="拼一首诗"></div>
+<div id="sign" hidden role="dialog" aria-label="扉页签名"></div>
+<div id="tabTip" hidden></div>
+<div id="pop" hidden role="toolbar" aria-label="选中的字"></div>
+<div id="look" hidden></div>
+<div id="note" hidden role="note"></div>
+<dialog id="plates" aria-label="版型"></dialog>
+<dialog id="ask"></dialog>
+<dialog id="aiDesk" aria-label="AI 调控台"></dialog>
+<dialog id="choose"></dialog>
+<dialog id="go" aria-label="找书、找句子、做事"></dialog>
+<div id="clubFree" hidden></div><div id="clubPill" role="status" hidden></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script></body></html>

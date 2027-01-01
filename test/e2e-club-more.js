@@ -1,0 +1,67 @@
+// 三个人共读一本 PDF，静默：一个用夜色，一个窗口很小。用法：electron test/e2e-club-more.js [截图目录]
+const fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-club3-')), shots = process.argv[2];
+Object.assign(process.env, { READER_QUIET: '1', READER_HOME: path.join(dir, 'home'), READER_SAVE_TO: dir, READER_GATE: 'http://127.0.0.1:9/' });
+const { app, BrowserWindow } = require('electron'); app.commandLine.appendSwitch('use-fake-device-for-media-stream');
+let w, bad = 0, over = false; globalThis.fetch = (u) => { console.log('  ✗ 想连外网', String(u)); bad++; return Promise.reject(new Error('外网')); };
+process.on('uncaughtException', (e) => { if (over) return; console.log('  ✗ 主进程出错', e.stack); bad++; });
+require('../src/main');
+const { makeBooks } = require('./books'), { createRelay } = require(path.join(process.env.RELAY_DIR ?? path.join(__dirname, '../../便利贴/relay'), 'server.js'));
+const z = (t) => new Promise((r) => setTimeout(r, t)), ok = (v, what) => { if (!v) bad++; console.log(v ? '  ✓' : '  ✗', what); }, errors = [];
+const wrap = (s) => `(async()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],{S,pals,club,panes}=window.app,box=club.box,btn=(t,at=document)=>{const b=[...at.querySelectorAll('button')].find(b=>b.textContent.startsWith(t));if(!b)throw Error('没有按钮 '+t);b.click()};${s}})()`;
+const me = (s) => w.webContents.executeJavaScript(wrap(s));
+// 另外两台电脑
+function other(name, wide) {
+  const p = spawn(process.execPath, [path.join(__dirname, 'pal.js')], { env: { ...process.env, READER_HOME: path.join(dir, name), PAL_W: String(wide) }, stdio: ['pipe', 'pipe', 'ignore'] }), waits = new Map(); let n = 0, buf = '';
+  p.stdout.setEncoding('utf8').on('data', (d) => { buf += d; const l = buf.split('\n'); buf = l.pop(); for (const x of l) { if (x[0] !== '\u0001') continue; const m = JSON.parse(x.slice(1)); if (m.err) { errors.push(name + '：' + m.err); continue; } const [y, no] = waits.get(m.id); waits.delete(m.id); m.no ? no(new Error(name + '：' + m.no)) : y(m.ok); } });
+  const tell = (m) => new Promise((y, no) => { waits.set(++n, [y, no]); p.stdin.write(JSON.stringify({ id: n, ...m }) + '\n'); }); return Object.assign((s) => tell({ js: wrap(s) }), { tell, p, who: name });
+}
+const until = async (who, s, what, ms = 9000) => { let e; for (const t = Date.now(); Date.now() - t < ms; await z(40)) { const v = await who(`return ${s}`).catch((x) => { e = x; }); if (v) return v; } throw new Error('等不到：' + what + (e ? ' ' + e.message : '')); };
+app.whenReady().then(async () => {
+  setTimeout(() => { console.log('超时'); for (const o of [lin, zhou]) o?.p.kill(); app.exit(2); }, 60000); const t0 = Date.now(), lin = other('小林', 980), zhou = other('周', 760), all = [me, lin, zhou]; let relay;
+  const snap = async (k) => { if (!shots) return; await z(600); fs.writeFileSync(path.join(shots, k + '-我.png'), (await w.webContents.capturePage()).toPNG()); for (const o of [lin, zhou]) await o.tell({ shot: path.join(shots, `${k}-${o.who}.png`) }); };
+  try {
+    relay = await createRelay({ port: 0, host: '127.0.0.1' }); const url = `ws://127.0.0.1:${relay.port}`; w = BrowserWindow.getAllWindows()[0]; w.setContentSize(1240, 840); w.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); }); for (const o of all) await until(o, 'window.app?.ready', '界面', 20000);
+    const b = makeBooks(dir), hf = path.join(dir, 'h.html'), pdf = path.join(dir, '后园.pdf'), pw = new BrowserWindow({ show: false }); fs.writeFileSync(hf, b.html); await pw.loadFile(hf); fs.writeFileSync(pdf, await pw.webContents.printToPDF({ margins: { top: .8, bottom: .8, left: .8, right: .8 } })); pw.destroy();
+    // 小林和周各自有这本书，周没有书友关系以外的东西；三个人都只认识我
+    for (const o of all) await o(`await window.app.addBooks(await window.api.add(${JSON.stringify([pdf])}))`); const id = await me(`return [...S.books.values()][0].id`);
+    await me(`await window.api.frSetup({name:'阿树',server:'${url}'})`);
+    for (const o of [lin, zhou]) { const inv = await me(`return (await window.api.frInvite()).text`); await o(`await window.api.frSetup({name:'${o.who}',server:'${url}'});await window.api.frJoin({name:'${o.who}',text:${JSON.stringify(inv)}})`); await until(me, 'pals.v.requests.length', '有人来'); await me(`await window.api.frAnswer(pals.v.requests[0].id,true)`); await until(o, 'pals.v.peers.length', '成了书友'); }
+    await lin(`$('#read').ownerDocument.defaultView.app.setLook?.({paper:'night'})`);
+
+    console.log('三个人进来'); await me(`await window.app.openBook('${id}');club.start(S.book);0`); await until(me, `$('#ask').open`, '问请谁'); await me(`for(const b of $('#ask .pick').querySelectorAll('button[aria-pressed=false]'))b.click()`); await snap('d1-请人'); await me(`btn('开始',$('#ask'))`); await until(me, `club.on&&panes.has('club')`, '开了');
+    for (const o of [lin, zhou]) { await until(o, `!$('#clubBtn').hidden`, '邀请'); await o(`$('#clubBtn').click()`); await until(o, `$('#ask').open`, '邀请的话'); await o(`btn('进去',$('#ask'))`); await until(o, `S.at==='read'&&S.reader?.pages?.length&&club.on&&(panes.has('club')||club.win)`, o.who + '翻开了', 12000); }
+    for (const o of all) await until(o, `box.querySelectorAll('.seat').length===3`, '三个人都在'); ok(await lin(`return box.textContent.includes('周')`), '互相不认识，在一间房里也叫得出名字');
+    const pageOf = `(S.reader.loc??S.reader.at?.()??S.book.loc)?.page`; ok(await me(`return S.reader.pages.length>1`), 'PDF 不止一页');
+    await me(`S.reader.goFraction(.4)`); await until(me, `S.book.loc.page>0`, '翻到中间'); await z(200); const p1 = await me(`return S.book.loc.page`); for (const o of [lin, zhou]) await until(o, `S.book.loc.page===${p1}`, o.who + '跟到同一页'); ok(p1 >= 1, `PDF 也跟着翻，都到第 ${p1 + 1} 页`);
+    for (const f of [.7, .2, .55, 0]) { await me(`S.reader.goFraction(${f})`); await z(260); } for (const o of [lin, zhou]) await until(o, `S.book.loc.page===0`, o.who + '跟回第一页'); await z(900); for (const o of [lin, zhou]) ok(await o(`return club.follow&&S.book.loc.page===0`), `来回快翻，${o.who}没有掉队`);
+    await zhou(`S.reader.goFraction(.8)`); await until(zhou, `!club.follow`, '自己翻开'); await z(500); ok(await zhou(`return S.book.loc.page>1`), '自己翻开，不被拽回'); await zhou(`btn('跟着阿树',box)`); await until(zhou, `club.follow&&S.book.loc.page===0`, '跟回来'); ok(true, '点一下又跟回来');
+
+    await me(`const l=$('.textLayer'),r=document.createRange(),t=document.createTreeWalker(l,4);let n;while(n=t.nextNode()){const i=n.data.indexOf('沉默');if(i>=0){r.setStart(n,i);r.setEnd(n,i+2);break}}const s=getSelection();s.removeAllRanges();s.addRange(r);const q=r.getBoundingClientRect();n.parentElement.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:q.right,clientY:q.bottom}))`); await until(me, `[...$$('button')].some(b=>b.textContent==='指给大家')`, '选中就能指'); await me(`[...$$('button')].find(b=>b.textContent==='指给大家').click()`);
+    for (const o of all) await until(o, `[...S.reader.marks.values()].some(x=>x.club)&&box.querySelector('.qt')?.textContent.includes('沉默')`, (o.who ?? '我') + '看见指的那句'); ok(true, 'PDF 里指一句，三边都亮');
+
+    console.log('都开摄像头'); for (const o of all) await o(`btn('开摄像头',box)`); for (const o of all) await until(o, `[...box.querySelectorAll('.seat video')].filter(v=>v.videoWidth>0&&!v.paused).length===3`, '三张脸', 20000); ok(true, '每个人都看得见另外两个');
+
+    console.log('在 PDF 上画'); await me(`btn('画',box)`); await until(me, `$('#clubInk').classList.contains('on')&&!$('#clubInk').hidden`, '能画');
+    await me(`const r=S.reader.pages[0].el.getBoundingClientRect(),pg=$('#page').getBoundingClientRect(),x=Math.max(r.x,pg.x)+r.width*.2,y=pg.y+240,cv=$('#clubInk'),ev=(t,a,b)=>cv.dispatchEvent(new PointerEvent(t,{clientX:a,clientY:b,pointerId:1,button:0,buttons:1,bubbles:true}));cv.setPointerCapture=()=>{};ev('pointerdown',x+90,y);for(let i=1;i<50;i++){ev('pointermove',x+90*Math.cos(i/7.6),y+26*Math.sin(i/7.6));await new Promise(r=>setTimeout(r,6))}ev('pointerup',x+90,y)`);
+    for (const o of [lin, zhou]) await until(o, `club.ink.all.size===1&&[...club.ink.all.values()][0].pts.length>40`, o.who + '收到');
+    const spots = []; for (const o of all) spots.push(await o(`const s=[...club.ink.all.values()][0];return JSON.stringify(s.pin)`)); ok(spots.every((x) => x === spots[0]), '画在 PDF 同一页同一处'); await snap('d2-三个人');
+    console.log('同时开着两份 PDF'); { const two = path.join(dir, '另一份.pdf'); fs.writeFileSync(two, Buffer.concat([fs.readFileSync(pdf), Buffer.from('\n%另一份\n')])); 
+      await me(`if(!$('.clways')||club.more.hidden)btn('摆法',club.ctl);[...document.querySelectorAll('.clway>button:first-child')].find(b=>b.title==='散开').click()`); await z(600); await me(`await window.app.addBooks(await window.api.add(${JSON.stringify([two])}));await window.app.piles.add([[...S.books.values()].find(b=>b.id!=='${id}').id])`); await until(me, `$('#read').classList.contains('piled')`, '顶上出了标签'); await z(400); await me(`btn('摆法',club.ctl);[...document.querySelectorAll('.clway>button:first-child')].find(b=>b.title==='散开').click()`); await z(700);
+      const clear = () => me(`const t=$('#bar').getBoundingClientRect().bottom;return [...document.querySelectorAll('#clubFree .cfp')].every(e=>e.getBoundingClientRect().top>=t-1)`);
+      ok(await me(`return club.on&&S.book.id!=='${id}'`), '翻看另一份，共读不断'); ok(await clear(), '浮着的几块让开了标签条'); ok(await me(`const l=[...document.querySelectorAll('#clubFree .cf-seat')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.y-b.y);const b=[...club.pens.querySelectorAll('button')].find(x=>x.textContent==='画好了'),r=b.getBoundingClientRect();return l.every((q,i)=>!i||q.top>=l[i-1].bottom+4||q.left!==l[i-1].left)&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b`), '几张脸不挤，笔条总在最上面'); await snap('d2b-另一份'); await me(`await window.app.openBook('${id}')`); await until(me, `S.book.id==='${id}'&&S.reader?.pages?.length&&club.together`, '回到共读的这份'); await z(500);
+      ok(await clear() && await me(`return !$('#clubInk').hidden&&club.ink.all.size===1`), '回来画还在，也没压住标签'); await snap('d2c-回来'); await me(`if(!$('.clways')||club.more.hidden)btn('摆法',club.ctl);[...document.querySelectorAll('.clway>button:first-child')].find(b=>b.title==='靠在一边').click()`); await z(500); if (!await me(`return !!club.ink.tool`)) await me(`btn('画',club.ctl)`); }
+    await me(`btn('画好了')`);
+
+    console.log('小窗拉来拉去'); await me(`club.say('这一页的圈，是说枣树吧');club.pop()`); await until(me, `club.win&&club.win.document.querySelector('.club .seat')`, '新窗口'); const child = BrowserWindow.getAllWindows().find((x) => x !== w && x.webContents.getURL().endsWith('club.html'));
+    for (const [k, x, y] of [['d3-竖窄', 270, 640], ['d4-横矮', 700, 360], ['d5-大', 760, 720], ['d6-最小', 270, 380]]) { child.setContentSize(x, y); await z(450); const o = JSON.parse(await child.webContents.executeJavaScript(`(()=>{const c=document.querySelector('.club'),i=c.querySelector('input').getBoundingClientRect(),l=c.querySelector('.lines').getBoundingClientRect();return JSON.stringify({side:c.scrollWidth-c.clientWidth,low:innerHeight-i.bottom,talk:l.height,w:innerWidth})})()`)); ok(o.side <= 0 && o.low >= 0 && o.talk > 30, `${x}×${y} 不挤出去，还能说话 ${JSON.stringify(o)}`); if (shots) fs.writeFileSync(path.join(shots, k + '.png'), (await child.webContents.capturePage()).toPNG()); }
+    child.close(); await until(me, `!club.win&&panes.has('club')`, '面板回来');
+
+    console.log('发起人先走'); await me(`club.leave()`); await until(me, `!club.on`, '我走了'); for (const o of [lin, zhou]) await until(o, `box.querySelectorAll('.seat').length===2||!club.on`, o.who + '知道我走了'); console.log('    之后：', await lin(`return club.on?box.textContent.slice(0,160):'散了'`)); ok(await lin(`return !box.textContent.includes('还没到')&&box.textContent.includes('我来领读')`), '走了的不说成没到，也还能接着读'); await snap('d7-我走了');
+    console.log('PDF 上的记录'); await until(me, `$('#toast').textContent.includes('记录留好了')`, '记录留好了'); await me(`S.reader.box.scrollTop=S.reader.box.scrollHeight`); await me(`club.h.look2([...S.clubs.values()][0])`); await until(me, `!!$('#tome .cg.k-ink button')`, '记录'); await snap('d8-PDF记录'); await me(`$('#tome .cg.k-ink button').click()`); await until(me, `!!$('#clubOld')`, '回 PDF 里看'); await z(500);
+    ok(await me(`const s=[...club.ink.all.values()][0];return club.ink.sees(s)&&!$('#clubInk').hidden`), 'PDF 上画的圈，翻过去就看得见'); await snap('d9-PDF回书里看'); await me(`window.app.goShelf()`); ok(await me(`return !$('#clubOld')&&!club.ink.all.size`), '回书架就自己收好');
+    const odd = errors.filter((e) => !/Content Security Policy|Refused|not supported|ResizeObserver loop/i.test(e)); ok(!odd.length, '没有意外报错 ' + odd.slice(0, 3).join(' | ').slice(0, 500));
+  } catch (e) { bad++; console.log('  ✗', e.message, e.stack.split('\n').find((l) => l.includes('e2e-club')) ?? ''); for (const o of all) console.log('   ', o.who ?? '我', await Promise.race([z(2000), o(`return JSON.stringify({at:S.at,on:club.on,follow:club.follow,loc:S.book?.loc,ask:$('#ask').open&&$('#ask').textContent.slice(0,80),panes:panes.has('club'),win:!!club.win,box:box.textContent.slice(0,200)})`)]).catch((x) => x.message)); console.log(errors.slice(0, 4).join('\n').slice(0, 900)); await Promise.race([snap('d-出错'), z(3000)]); }
+  over = true; for (const o of [lin, zhou]) o.p.kill('SIGKILL'); await relay?.close(); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 4, retryDelay: 60 }); } catch { /* 留给系统清 */ }
+  console.log(bad ? `${bad} 处不对` : '全部通过', Math.round((Date.now() - t0) / 1000) + ' 秒'); app.exit(bad ? 1 : 0);
+});

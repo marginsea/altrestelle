@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>玻璃看板</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="glass.css">
+<body>
+<header><h1 id="day"></h1><p id="sub"></p><button id="main" title="打开阅读器" aria-label="打开阅读器"><svg viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5"/></svg></button></header>
+<nav role="tablist"><div class="seg"><i id="thumb"></i><button role="tab" data-tab="open">在读</button><button role="tab" data-tab="rest">搁着</button><button role="tab" data-tab="done">做完的</button></div><button role="tab" data-tab="line" class="lone">句子</button></nav>
+<main id="list" role="tabpanel"></main>
+<p id="error" role="alert"></p>
+<form id="add"><input id="text" autocomplete="off" spellcheck="false" maxlength="300"><label id="who"><span></span><svg viewBox="0 0 16 16"><path d="M4.5 6.5L8 10l3.5-3.5"/></svg><select id="to" aria-label="记在哪本书下面"></select></label><button class="plus" title="记下来" aria-label="记下来"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button></form>
+<script type="module" src="glass.js"></script>
+</body>
+</html>

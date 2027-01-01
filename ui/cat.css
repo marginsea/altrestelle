@@ -1,0 +1,7 @@
+/* 猫光标：html 上有 kit 才换，平常是系统的箭头；字上面仍是竖线，不挡选字 */
+html { --point: auto; --hand: pointer; --grab: grab; --held: grabbing; --zoom: zoom-in; cursor: var(--point); }
+/* 会跑的猫（小黑猫、自己画的）：鼠标是一个圆点，能点的地方变成大一点的红点；猫画在 .kitty 上 */
+html.kit { --point: image-set(url(reader://app/ui/art/cat/dot.png) 2x) 5 5, auto; --hand: image-set(url(reader://app/ui/art/cat/dot-hand.png) 2x) 7 7, pointer; --zoom: var(--hand); --grab: var(--hand); --held: var(--hand); }
+html.kit :is([contenteditable=true], textarea, input:not([type=range], [type=checkbox])) { cursor: text; }
+.kitty { position: fixed; inset: 0 auto auto 0; margin: 0; padding: 0; border: 0; background: none; width: 184px; height: 184px; overflow: visible; pointer-events: none; will-change: transform; }
+.purr { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; background: none; width: 100vw; height: 100vh; max-width: none; max-height: none; overflow: hidden; pointer-events: none; } .purr canvas { position: absolute; left: 0; top: 0; }

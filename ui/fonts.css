@@ -1,0 +1,122 @@
+@import "fonts/song/400.css";
+@import "fonts/song/600.css";
+@import "fonts/song/900.css";
+@import "fonts/lxgw-wenkai/index.css";
+@font-face { font-family: Caslon; src: url(fonts/latin/libre-caslon-display.woff2); unicode-range: U+20, U+2B-3A, U+B7; }
+/* 老铅字：大写直立、小写倾斜 */
+@font-face { font-family: Fell; font-style: italic; src: url(fonts/latin/im-fell-french-canon-italic.ttf); }
+@font-face { font-family: Fell; font-style: italic; src: url(fonts/latin/im-fell-french-canon.ttf); unicode-range: U+41-54, U+56-5A; }
+/* 这两款没有画数字，配一组手写的：取 851チカラヨワク 的数字，斜 13 度、收紧、加粗。只供个人使用的两款，没有这两个文件时退回老铅字，见 fonts/手写字.md */
+@font-face { font-family: Hemgjord; src: url(fonts/own/hemgjord.otf); unicode-range: U+20-2F, U+3A-7E, U+A0-24F, U+2010-2026; }
+@font-face { font-family: Shabby; src: url(fonts/own/another-shabby.ttf); unicode-range: U+20-2F, U+3A-7E, U+A0-24F, U+2010-2026; }
+@font-face { font-family: ShabbyNum; src: url(fonts/hand/pen-num.woff2); unicode-range: U+30-39; size-adjust: 112%; }
+@font-face { font-family: HemgjordNum; src: url(fonts/hand/flourish-num.woff2); unicode-range: U+30-39; size-adjust: 92%; }
+/* 手写的几款。日文的五款缺一百多个常用简体字，只取英文和数字，中文不拿它们拼 */
+@font-face { font-family: LastChapter; src: url(fonts/own/last-chapter.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: LastItalic; src: url(fonts/own/last-chapter-italic.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: Memogaki; src: url(fonts/own/memogaki.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: Zenjido; src: url(fonts/own/zenjido.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: Chikara; src: url(fonts/hand/chikara.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: Eriji; src: url(fonts/own/eriji.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: Crayon; src: url(fonts/own/crayon.woff2); unicode-range: U+20-24F, U+2010-2026; }
+@font-face { font-family: Hutu; src: url(fonts/own/hutu.woff2); }
+/* 手帐里能换的中文，只收常用简体字；出处见 fonts/cn/出处.txt */
+@font-face { font-family: Zhuoshu; src: url(fonts/cn/zhuoshu.woff2); }
+@font-face { font-family: Xingshu; src: url(fonts/cn/xingshu.woff2); unicode-range: U+20-2017, U+201E-FFFF; }
+@font-face { font-family: Longcang; src: url(fonts/cn/longcang.woff2); }
+@font-face { font-family: Zhimang; src: url(fonts/cn/zhimang.woff2); }
+@font-face { font-family: Maocao; src: url(fonts/cn/maocao.woff2); }
+@font-face { font-family: Mashan; src: url(fonts/cn/mashan.woff2); }
+@font-face { font-family: Foxi; src: url(fonts/cn/foxi.woff2); }
+@font-face { font-family: Huiwen; src: url(fonts/cn/huiwen.woff2); }
+@font-face { font-family: Jinghua; src: url(fonts/cn/jinghua.woff2); unicode-range: U+20-3009, U+300C-FFFF; }
+@font-face { font-family: Xiaowei; src: url(fonts/cn/xiaowei.woff2); }
+
+/* ---- 正文和界面挑字体用的，名单在 types.js ----
+   字面小的那几款放大一点，换了不用再调字号。英文分两份：En- 是字母数字，Eq- 是引号破折号，中文书里不用后一份，免得中文引号变窄 */
+@font-face { font-family: Cn-zhuoshu; src: url(fonts/cn/zhuoshu.woff2); size-adjust: 126%; }
+@font-face { font-family: Cn-xingshu; src: url(fonts/cn/xingshu.woff2); size-adjust: 112%; unicode-range: U+20-2017, U+201E-FFFF; }
+@font-face { font-family: Cn-longcang; src: url(fonts/cn/longcang.woff2); size-adjust: 120%; }
+@font-face { font-family: Cn-zhimang; src: url(fonts/cn/zhimang.woff2); size-adjust: 126%; }
+@font-face { font-family: Cn-maocao; src: url(fonts/cn/maocao.woff2); size-adjust: 122%; }
+@font-face { font-family: Cn-mashan; src: url(fonts/cn/mashan.woff2); size-adjust: 114%; }
+@font-face { font-family: Cn-foxi; src: url(fonts/cn/foxi.woff2); size-adjust: 108%; }
+@font-face { font-family: Cn-hutu; src: url(fonts/own/hutu.woff2); size-adjust: 110%; }
+@font-face { font-family: En-fell; src: url(fonts/latin/im-fell-french-canon.ttf); font-style: normal; font-weight: 400; size-adjust: 112%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-fell; src: url(fonts/latin/im-fell-french-canon.ttf); font-style: normal; font-weight: 400; size-adjust: 112%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-fell; src: url(fonts/latin/im-fell-french-canon-italic.ttf); font-style: italic; font-weight: 400; size-adjust: 112%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-fell; src: url(fonts/latin/im-fell-french-canon-italic.ttf); font-style: italic; font-weight: 400; size-adjust: 112%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-caslon; src: url(fonts/latin/libre-caslon-display.woff2); font-style: normal; font-weight: 400; size-adjust: 108%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-caslon; src: url(fonts/latin/libre-caslon-display.woff2); font-style: normal; font-weight: 400; size-adjust: 108%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-last; src: url(fonts/own/last-chapter.woff2); font-style: normal; font-weight: 400; size-adjust: 116%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-last; src: url(fonts/own/last-chapter.woff2); font-style: normal; font-weight: 400; size-adjust: 116%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-last; src: url(fonts/own/last-chapter-italic.woff2); font-style: italic; font-weight: 400; size-adjust: 116%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-last; src: url(fonts/own/last-chapter-italic.woff2); font-style: italic; font-weight: 400; size-adjust: 116%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-lasti; src: url(fonts/own/last-chapter-italic.woff2); font-style: normal; font-weight: 400; size-adjust: 122%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-lasti; src: url(fonts/own/last-chapter-italic.woff2); font-style: normal; font-weight: 400; size-adjust: 122%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-pen; src: url(fonts/own/another-shabby.ttf); font-style: normal; font-weight: 400; size-adjust: 122%; unicode-range: U+20-21, U+23-26, U+28-2F, U+3A-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-pen; src: url(fonts/own/another-shabby.ttf); font-style: normal; font-weight: 400; size-adjust: 122%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-pen; src: url(fonts/hand/pen-num.woff2); size-adjust: 137%; unicode-range: U+30-39; }
+@font-face { font-family: En-bold; src: url(fonts/own/hemgjord.otf); font-style: normal; font-weight: 400; size-adjust: 136%; unicode-range: U+20-21, U+23-26, U+28-2F, U+3A-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-bold; src: url(fonts/own/hemgjord.otf); font-style: normal; font-weight: 400; size-adjust: 136%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-bold; src: url(fonts/hand/flourish-num.woff2); size-adjust: 125%; unicode-range: U+30-39; }
+@font-face { font-family: En-memo; src: url(fonts/own/memogaki.woff2); font-style: normal; font-weight: 400; size-adjust: 112%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-memo; src: url(fonts/own/memogaki.woff2); font-style: normal; font-weight: 400; size-adjust: 112%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-loose; src: url(fonts/own/zenjido.woff2); font-style: normal; font-weight: 400; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-loose; src: url(fonts/own/zenjido.woff2); font-style: normal; font-weight: 400; size-adjust: 110%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-thin; src: url(fonts/own/eriji.woff2); font-style: normal; font-weight: 400; size-adjust: 118%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-thin; src: url(fonts/own/eriji.woff2); font-style: normal; font-weight: 400; size-adjust: 118%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-chunky; src: url(fonts/hand/chikara.woff2); font-style: normal; font-weight: 400; size-adjust: 102%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-chunky; src: url(fonts/hand/chikara.woff2); font-style: normal; font-weight: 400; size-adjust: 102%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-crayon; src: url(fonts/own/crayon.woff2); font-style: normal; font-weight: 400; size-adjust: 106%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-crayon; src: url(fonts/own/crayon.woff2); font-style: normal; font-weight: 400; size-adjust: 106%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-iowan; src: local("IowanOldStyle-Roman"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-iowan; src: local("IowanOldStyle-Roman"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-iowan; src: local("IowanOldStyle-Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-iowan; src: local("IowanOldStyle-Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-iowan; src: local("IowanOldStyle-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-iowan; src: local("IowanOldStyle-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-iowan; src: local("IowanOldStyle-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-iowan; src: local("IowanOldStyle-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-Roman"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-Roman"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-basker; src: local("Baskerville"); font-style: normal; font-weight: 400; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-basker; src: local("Baskerville"); font-style: normal; font-weight: 400; size-adjust: 110%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-basker; src: local("Baskerville-Italic"); font-style: italic; font-weight: 400; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-basker; src: local("Baskerville-Italic"); font-style: italic; font-weight: 400; size-adjust: 110%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-basker; src: local("Baskerville-Bold"); font-style: normal; font-weight: 700; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-basker; src: local("Baskerville-Bold"); font-style: normal; font-weight: 700; size-adjust: 110%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-basker; src: local("Baskerville-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-basker; src: local("Baskerville-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 110%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-hoefler; src: local("HoeflerText-Regular"); font-style: normal; font-weight: 400; size-adjust: 108%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-hoefler; src: local("HoeflerText-Regular"); font-style: normal; font-weight: 400; size-adjust: 108%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-hoefler; src: local("HoeflerText-Italic"); font-style: italic; font-weight: 400; size-adjust: 108%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-hoefler; src: local("HoeflerText-Italic"); font-style: italic; font-weight: 400; size-adjust: 108%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-hoefler; src: local("HoeflerText-Black"); font-style: normal; font-weight: 700; size-adjust: 108%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-hoefler; src: local("HoeflerText-Black"); font-style: normal; font-weight: 700; size-adjust: 108%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-hoefler; src: local("HoeflerText-BlackItalic"); font-style: italic; font-weight: 700; size-adjust: 108%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-hoefler; src: local("HoeflerText-BlackItalic"); font-style: italic; font-weight: 700; size-adjust: 108%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-georgia; src: local("Georgia"); font-style: normal; font-weight: 400; size-adjust: 100%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-georgia; src: local("Georgia"); font-style: normal; font-weight: 400; size-adjust: 100%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-georgia; src: local("Georgia-Italic"); font-style: italic; font-weight: 400; size-adjust: 100%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-georgia; src: local("Georgia-Italic"); font-style: italic; font-weight: 400; size-adjust: 100%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-georgia; src: local("Georgia-Bold"); font-style: normal; font-weight: 700; size-adjust: 100%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-georgia; src: local("Georgia-Bold"); font-style: normal; font-weight: 700; size-adjust: 100%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-georgia; src: local("Georgia-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 100%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-georgia; src: local("Georgia-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 100%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-avenir; src: local("AvenirNext-Regular"); font-style: normal; font-weight: 400; size-adjust: 102%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-avenir; src: local("AvenirNext-Regular"); font-style: normal; font-weight: 400; size-adjust: 102%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-avenir; src: local("AvenirNext-Italic"); font-style: italic; font-weight: 400; size-adjust: 102%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-avenir; src: local("AvenirNext-Italic"); font-style: italic; font-weight: 400; size-adjust: 102%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-avenir; src: local("AvenirNext-Bold"); font-style: normal; font-weight: 700; size-adjust: 102%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-avenir; src: local("AvenirNext-Bold"); font-style: normal; font-weight: 700; size-adjust: 102%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-avenir; src: local("AvenirNext-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 102%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-avenir; src: local("AvenirNext-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 102%; unicode-range: U+22, U+27, U+2010-2026; }
+/* 英文界面里的撇号和引号：思源宋体的是全角宽 */
+@font-face { font-family: Eq-ui; src: local("IowanOldStyle-Roman"), local("Georgia"); unicode-range: U+2018-201D; }

@@ -1,0 +1,17 @@
+手帐里能换的十款中文。都瘦过身：只留 GB2312 常用简体字、英文字母、数字和标点，生僻字会退回霞鹜文楷或思源宋体。
+
+开源（SIL OFL 1.1，许可全文在旁边的 OFL-*.txt）
+  longcang  龙藏体            github.com/google/fonts  ofl/longcang
+  zhimang   志莽行书          github.com/google/fonts  ofl/zhimangxing
+  maocao    流江毛草          github.com/google/fonts  ofl/liujianmaocao
+  mashan    马善政毛笔楷书    github.com/google/fonts  ofl/mashanzheng
+  xiaowei   站酷小薇          github.com/google/fonts  ofl/zcoolxiaowei
+
+公有领域（字体文件里写明 Public Domain）
+  huiwen    汇文明朝体        npm @fontpkg/huiwen-mincho 1.0.0（其中 3955 个字的轮廓是低清锯齿，已磨顺；äöüÄÖÜëïâôûî 用它自己的字母和点拼成，ß 借用 β）
+
+作者声明免费、不是开源。把阅读器给别人之前，先去原发布页再核对一遍
+  xingshu   鸿雷行书          © 林鸿雷，乐谱字体包
+  zhuoshu   鸿雷拙书          © 林鸿雷，乐谱字体包
+  foxi      演示佛系体        © keynoteart × QiuYePPT，乐谱字体包（部分简体字会写成繁体）
+  jinghua   京華老宋体 v2.002 © TerryWang，npm @fontpkg/king-hwa-old-song 2.2.0

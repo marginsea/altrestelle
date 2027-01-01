@@ -1,0 +1,20 @@
+{
+  "name": "reader",
+  "productName": "阅读器",
+  "version": "0.38.3",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "e2e": "electron test/e2e.js && electron test/e2e-weread.js && electron test/e2e-ai.js && electron test/e2e-more.js && electron test/e2e-friends.js && electron test/e2e-club.js && electron test/e2e-club-more.js && electron test/e2e-club-free.js && electron test/e2e-club-meet.js && electron test/e2e-club-log.js && electron test/e2e-panes.js && electron test/e2e-map.js && electron test/e2e-board.js && electron test/e2e-gloss.js && electron test/e2e-note.js && electron test/e2e-essay.js && electron test/e2e-tome.js && electron test/e2e-pens.js && electron test/e2e-login.js && electron test/e2e-glass.js && electron test/e2e-leaf.js && electron test/e2e-cat.js && electron test/e2e-dawn.js && electron test/e2e-hello.js && electron test/e2e-hand.js && electron test/e2e-gray.js && electron test/e2e-lean.js && electron test/e2e-paper.js && electron test/e2e-dict.js && electron test/e2e-type.js && electron test/e2e-lang.js",
+    "live": "electron test/weread-live.js",
+    "app": "electron scripts/make-app.js"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "@fontsource/noto-serif-sc": "^6.0.1"
+  }
+}
