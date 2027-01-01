@@ -1,10 +1,35 @@
 # 给帮人安装的 AI
 
-用户把这个仓库的地址给你，说“帮我装上”。照下面做，做完用一两句大白话告诉对方怎么打开。不用解释代码。
+用户把这份说明或仓库的地址给你，说“帮我装上”。照下面做，做完用一两句大白话告诉对方怎么打开。不用解释代码。
 
-## 最省事的装法
+## 用安装包装（先用这个）
 
-https://github.com/marginsea/altrestelle/releases/latest 有做好的：`Reader-Windows.exe`、`Reader-Mac-M.dmg`（M 芯片）、`Reader-Mac-Intel.dmg`。安装包没有开发者签名，头一回打开系统会拦，放行的几步在 https://marginsea.github.io/altrestelle ，让用户自己点，不要替他关掉系统的安全检查。想要手写字体，或者想自己从代码做，再照下面来。
+先看清是什么电脑：Mac 跑 `uname -m`，`arm64` 是 M 芯片，`x86_64` 是 Intel。三个包都在这里，每个 200 MB 左右，下载前先跟用户说一声：
+
+- Mac，M 芯片：https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-M.dmg
+- Mac，Intel：https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-Intel.dmg
+- Windows：https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Windows.exe
+
+**Mac**：挂上 dmg，把里面的“阅读器”拷到“应用程序”，推出 dmg，再打开。“应用程序”里已经有一个，就是在更新：先让用户退出它，再替换。M 芯片照这样跑，Intel 把网址里的 `M` 换成 `Intel`：
+
+```bash
+d=$(mktemp -d) && curl -fL -o "$d/r.dmg" https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-M.dmg && hdiutil attach "$d/r.dmg" -mountpoint "$d/v" -nobrowse -quiet && ditto "$d/v/阅读器.app" "/Applications/阅读器.app" && hdiutil detach "$d/v" -quiet && open "/Applications/阅读器.app"
+```
+
+**Windows**：下载后双击，或在 PowerShell 里跑下面这句。装好桌面上有图标：
+
+```powershell
+$f="$env:TEMP\Reader-Windows.exe"; curl.exe -fL -o $f https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Windows.exe; Start-Process -Wait $f
+```
+
+安装包没有开发者签名，头一回打开系统可能会拦。一步步告诉用户点哪里，让他自己点，不要替他放行，也不要关掉系统的安全检查：
+
+- Windows：点“更多信息”，再点“仍要运行”
+- Mac：点“完成”，打开“系统设置 → 隐私与安全性”，拉到底，点“仍要打开”
+
+看到欢迎页就是装好了。你碰不到用户的电脑，就把对应的下载地址和上面几步告诉他。
+
+想要手写字体，或者想自己从代码做，再照下面来。
 
 ## 从代码做（macOS）
 

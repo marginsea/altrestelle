@@ -1,10 +1,11 @@
-# 下载页（docs/）要用的东西：星海的画法和画从软件里搬，字体只留页面上用到的字。改了 docs/index.html 或 ui/snow.js 就跑一遍：python3 scripts/page.py（要先 pip install fonttools brotli pillow）
+# 下载页（docs/）要用的东西：星海的画法和画从软件里搬，字体只留页面上用到的字。改了 docs/index.html、AGENTS.md 或 ui/snow.js 就跑一遍：python3 scripts/page.py（要先 pip install fonttools brotli pillow）
 import re, os, glob, shutil
 from fontTools import subset
 from fontTools.ttLib import TTFont
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = R + '/docs'; O = D + '/site/'
 for f in glob.glob(O + '*.woff2'): os.remove(f)
 for f in ['garden.js', 'snow.js', 'art/dawn/words.json', 'art/dawn/words.webp']: os.makedirs(os.path.dirname(f'{D}/{f}'), exist_ok=True); shutil.copyfile(f'{R}/ui/{f}', f'{D}/{f}')
+shutil.copyfile(R + '/AGENTS.md', D + '/ai.txt')  # 下载页上那句 AI 指令指向它
 from PIL import Image
 for n, w in (('galaxy', 2200), ('peak', 2000)): m = Image.open(f'{R}/ui/art/dawn/{n}.webp'); m.thumbnail((w, 9999)); m.save(f'{D}/art/dawn/{n}.webp', quality=78, method=6)
 text = set(re.sub(r'<style>.*?</style>|(?s:<script type="module">.*)', '', open(D + '/index.html').read(), flags=re.S)) | set('0123456789'); css = []

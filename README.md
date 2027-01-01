@@ -6,7 +6,7 @@
 
 ## 装
 
-打开 **https://marginsea.github.io/altrestelle** ，点自己的电脑那个按钮。Windows 和 Mac 都有，照页面上的几步放行一次就能用。
+打开 **https://marginsea.github.io/altrestelle** ，点自己的电脑那个按钮。Windows 和 Mac 都有，照页面上的几步放行一次就能用。不想自己弄，页面上有一句现成的指令，复制给你的 AI。
 
 自己从代码做（要 Node.js 22.12 以上），先 `npm ci`，再：
 
