@@ -7,5 +7,5 @@ test('存下、翻开、丢掉再找回；认不得的不存，坏了的说一�
   const l = logs.keep(r); assert.deepEqual([l.names, l.said, l.points, l.strokes], [['小林'], 1, 1, 0]); store.flush(); assert.equal(Object.keys(new Store(dir).data.clubs).length, 1); assert.equal(logs.read(id).items.length, 2);
   const back = logs.toss(id); assert.ok(!fs.existsSync(path.join(dir, 'clubs', id + '.json'))); assert.throws(() => logs.read(id), /不见了/); logs.keep(back); assert.equal(logs.read(id).items[0].text, '好');
   assert.throws(() => logs.keep({ ...r, id: '../../library' }), /没有这份记录/); assert.throws(() => logs.keep({ ...r, bookId: '..' }), /没有存下来/);
-  fs.writeFileSync(path.join(dir, 'clubs', id + '.json'), '{坏'); assert.throws(() => logs.read(id), /打不开/); store.flush(); fs.rmSync(dir, { recursive: true, force: true });
+  fs.writeFileSync(path.join(dir, 'clubs', id + '.json'), '{坏'); assert.throws(() => logs.read(id), /打不开/); store.flush(); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows 不让删还开着的，留给系统清 */ }
 });

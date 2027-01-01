@@ -78,14 +78,14 @@
 @font-face { font-family: Eq-iowan; src: local("IowanOldStyle-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
 @font-face { font-family: En-iowan; src: local("IowanOldStyle-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
 @font-face { font-family: Eq-iowan; src: local("IowanOldStyle-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
-@font-face { font-family: En-palatino; src: local("Palatino-Roman"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
-@font-face { font-family: Eq-palatino; src: local("Palatino-Roman"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
-@font-face { font-family: En-palatino; src: local("Palatino-Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
-@font-face { font-family: Eq-palatino; src: local("Palatino-Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
-@font-face { font-family: En-palatino; src: local("Palatino-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
-@font-face { font-family: Eq-palatino; src: local("Palatino-Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
-@font-face { font-family: En-palatino; src: local("Palatino-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
-@font-face { font-family: Eq-palatino; src: local("Palatino-BoldItalic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-Roman"), local("Palatino Linotype"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-Roman"), local("Palatino Linotype"); font-style: normal; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-Italic"), local("Palatino Linotype Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-Italic"), local("Palatino Linotype Italic"); font-style: italic; font-weight: 400; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-Bold"), local("Palatino Linotype Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-Bold"), local("Palatino Linotype Bold"); font-style: normal; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
+@font-face { font-family: En-palatino; src: local("Palatino-BoldItalic"), local("Palatino Linotype Bold Italic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
+@font-face { font-family: Eq-palatino; src: local("Palatino-BoldItalic"), local("Palatino Linotype Bold Italic"); font-style: italic; font-weight: 700; size-adjust: 104%; unicode-range: U+22, U+27, U+2010-2026; }
 @font-face { font-family: En-basker; src: local("Baskerville"); font-style: normal; font-weight: 400; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }
 @font-face { font-family: Eq-basker; src: local("Baskerville"); font-style: normal; font-weight: 400; size-adjust: 110%; unicode-range: U+22, U+27, U+2010-2026; }
 @font-face { font-family: En-basker; src: local("Baskerville-Italic"); font-style: italic; font-weight: 400; size-adjust: 110%; unicode-range: U+20-21, U+23-26, U+28-7E, U+A0-B6, U+B8-24F, U+1E00-1EFF; }

@@ -1,10 +1,10 @@
 /* 卡片：尺寸都按自身宽度算，页边、卡片墙、存成图片三处长得一样 */
-.card { container-type: inline-size; position: relative; color: var(--deep); font-family: "Noto Serif SC", "Songti SC", serif; text-autospace: normal; text-spacing-trim: trim-start; line-break: strict; }
+.card { container-type: inline-size; position: relative; color: var(--deep); font-family: "Noto Serif SC", "Songti SC", SimSun, serif; text-autospace: normal; text-spacing-trim: trim-start; line-break: strict; }
 .card > .face { position: relative; background: var(--tint); overflow: hidden; display: flex; flex-direction: column; }
 .face .art { background: var(--art) center / cover; position: relative; overflow: hidden; } .face .art i { position: absolute; inset: 0; background: inherit; }
 .face q { text-wrap: pretty; quotes: none; display: block; white-space: pre-line; font-weight: 600; font-size: calc(var(--q) * 1cqi); line-height: 1.7; text-align: start; overflow-wrap: anywhere; }
 .face q span { display: inline-block; text-wrap: balance; }
-.face .note { white-space: pre-line; font: 400 max(13px, 4.1cqi)/1.65 "LXGW WenKai", "Kaiti SC", serif; margin-top: 3cqi; overflow-wrap: anywhere; }
+.face .note { white-space: pre-line; font: 400 max(13px, 4.1cqi)/1.65 "LXGW WenKai", "Kaiti SC", KaiTi, serif; margin-top: 3cqi; overflow-wrap: anywhere; }
 .face .from { font-size: max(10px, 2.7cqi); line-height: 1.6; margin-top: 5cqi; opacity: .78; }
 .face .day { font-family: Caslon, serif; font-size: 13cqi; line-height: 1; }
 .face .mon { font: italic 400 4.6cqi/1 Fell, serif; }
@@ -43,13 +43,13 @@
 .card.stub .when { display: flex; position: absolute; left: 7cqi; bottom: 4cqi; color: #fff; } .stub .day { font-size: 30cqi; line-height: .8; } .stub .mon { font-size: 5.4cqi; }
 .stub .body { background: var(--tint); padding: 8cqi 7cqi 7cqi; position: relative; -webkit-mask: radial-gradient(circle 4cqi at 0 0, #0000 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 4cqi at 100% 0, #0000 97%, #000) 100% 0 / 51% 100% no-repeat; } .stub .body::before { content: ""; position: absolute; top: 0; left: 6cqi; right: 6cqi; border-top: .7cqi dotted color-mix(in srgb, var(--deep) 45%, #0000); } .stub q { font-weight: 900; line-height: 1.55; }
 
-.post .face { background: #fbf8f0; color: #2f292a; } .post .body { display: grid; grid-template-columns: 1fr 1fr; min-height: 66cqi; } .post .left { padding: 6cqi 5cqi; } .post q { line-height: 1.8; font-family: "LXGW WenKai", "Kaiti SC", serif; font-weight: 400; } .post .right { margin: 6cqi 0; padding: 0 5cqi; border-left: 1px solid color-mix(in srgb, var(--deep) 40%, #0000); display: flex; flex-direction: column; justify-content: space-between; } .post .gum { align-self: flex-end; width: 19cqi; --p: 2cqi; } .post .art { height: 21cqi; }
+.post .face { background: #fbf8f0; color: #2f292a; } .post .body { display: grid; grid-template-columns: 1fr 1fr; min-height: 66cqi; } .post .left { padding: 6cqi 5cqi; } .post q { line-height: 1.8; font-family: "LXGW WenKai", "Kaiti SC", KaiTi, serif; font-weight: 400; } .post .right { margin: 6cqi 0; padding: 0 5cqi; border-left: 1px solid color-mix(in srgb, var(--deep) 40%, #0000); display: flex; flex-direction: column; justify-content: space-between; } .post .gum { align-self: flex-end; width: 19cqi; --p: 2cqi; } .post .art { height: 21cqi; }
 .post .lines span { display: block; font-size: 3.3cqi; line-height: 1.5; padding: 1.6cqi 0 .8cqi; border-bottom: 1px solid color-mix(in srgb, var(--deep) 32%, #0000); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-height: 7.4cqi; } .post .mon { font: italic 400 3.8cqi/1.4 Fell, serif; }
 
 .index .face { background: #f8f3e6; color: #2f2a2a; } .index .body { --r: 8cqi; position: relative; padding: 0 6cqi 16cqi 16cqi; background: linear-gradient(90deg, #0000 12cqi, #c0706c 12cqi calc(12cqi + 1px), #0000 calc(12cqi + 1px)), repeating-linear-gradient(#0000 0 calc(var(--r) - 1px), #7f98a859 calc(var(--r) - 1px) var(--r)) 0 5cqi; } .index .body > * { line-height: var(--r) !important; } .index .head { display: flex; justify-content: space-between; padding-top: 5cqi; font-size: 4.8cqi; } .index .head b { font-weight: 900; } .index .mon { font: 400 4.2cqi Caslon, serif; line-height: var(--r); } .index .title { font-size: 3.5cqi; color: #6b6262; } .index q { font-weight: 400; } .index .note { margin: 0; font-size: 4.2cqi; } .index .hole { position: absolute; bottom: 4cqi; left: 50%; width: 7cqi; height: 7cqi; margin-left: -3.5cqi; border-radius: 50%; background: #d9d2c2; box-shadow: inset 0 .7cqi 1.2cqi #0000004a; }
 
 /* 书页：照旧诗集的一页排 */
-.leaf .face { background: linear-gradient(#f6f1e4a6, #f6f1e4a6), url(art/page.webp) 30% 40% / 260%; color: #2a2623; min-height: 133cqi; padding: 5.4cqi 7.4cqi 5cqi; font-family: Huiwen, "Noto Serif SC", "Songti SC", serif; }
+.leaf .face { background: linear-gradient(#f6f1e4a6, #f6f1e4a6), url(art/page.webp) 30% 40% / 260%; color: #2a2623; min-height: 133cqi; padding: 5.4cqi 7.4cqi 5cqi; font-family: Huiwen, "Noto Serif SC", "Songti SC", SimSun, serif; }
 .leaf .run { font-size: max(9px, 2.5cqi); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .leaf .run small { font-size: .78em; margin-inline-start: .5em; letter-spacing: .1em; }
 .leaf .name { text-align: center; font-size: 7.2cqi; line-height: 1.4; margin: 12cqi 4cqi 0; letter-spacing: .03em; text-wrap: balance; } .leaf .by { text-align: end; font-size: max(10px, 3cqi); margin-top: 5cqi; }
 .leaf .body { flex: 1; display: flex; flex-direction: column; padding: 7cqi 2cqi 0 5.4cqi; } .leaf q { font-weight: 400; line-height: 1.95; } .leaf q span { display: block; }
@@ -57,18 +57,18 @@
 .leaf .no { font-size: max(9px, 2.6cqi); margin: 7cqi 0 0 9cqi; }
 
 /* 色卡：矿物颜料的底，一张色卡，没有画 */
-.ore .face { min-height: 133cqi; padding-bottom: 10cqi; color: #2c2622; font-family: Huiwen, "Noto Serif SC", "Songti SC", serif; } .ore .art { position: absolute; inset: 0; }
+.ore .face { min-height: 133cqi; padding-bottom: 10cqi; color: #2c2622; font-family: Huiwen, "Noto Serif SC", "Songti SC", SimSun, serif; } .ore .art { position: absolute; inset: 0; }
 .ore .name { position: relative; padding: 6cqi 6.5cqi 0; font-size: max(12px, 4.6cqi); line-height: 1.3; letter-spacing: .12em; color: #f3ead9; } .ore .name i { font: italic .72em Fell, serif; letter-spacing: .02em; margin-inline-start: .5em; opacity: .85; }
 .ore .chip { position: relative; margin: auto 11.5cqi; background: #efe6d6; box-shadow: .3cqi .5cqi .9cqi #0003, 2cqi 3.4cqi 6cqi #0000004d; } .ore .chip > b { display: block; height: calc(var(--b) * 1cqi); background: var(--ore); }
 .ore .name + .chip { margin-block: 7cqi auto; }
 .ore .body { padding: 6cqi 6cqi 5cqi; } .ore q { font-weight: 400; line-height: 1.75; } .ore .note { margin-top: 4cqi; font-size: max(12px, 3.8cqi); }
 .ore .from { display: flex; justify-content: space-between; align-items: baseline; gap: 3cqi; margin-top: 5cqi; font-size: max(10px, 3.1cqi); opacity: .75; } .ore .from i { font: italic 1.1em Fell, serif; flex: none; }
-.ore .ed { font-family: "Noto Serif SC", "Songti SC", serif; } #rail .ore .chip > b { height: calc(var(--b) * .55cqi); } #rail .ore .face { min-height: 0; }
+.ore .ed { font-family: "Noto Serif SC", "Songti SC", SimSun, serif; } #rail .ore .chip > b { height: calc(var(--b) * .55cqi); } #rail .ore .face { min-height: 0; }
 
 /* 灰笺：黑白老照片，一条灰蓝纸 */
 .gray .face { min-height: 132cqi; background: #2a2c2f; } .gray .art { position: absolute; inset: 0; background-position: center 30%; }
 .gray .art::after { content: ""; position: absolute; inset: 0; mix-blend-mode: soft-light; opacity: .55; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23m)'/%3E%3C/svg%3E"); }
-.gray .body { position: relative; width: 82.5cqi; box-sizing: border-box; min-height: 43cqi; padding: 9cqi 6.4cqi 5cqi; overflow: hidden; display: flex; flex-direction: column; color: #1a1e23; font-family: Huiwen, "Noto Serif SC", "Songti SC", serif; background: linear-gradient(#808991f0, #808991f0), url(art/page.webp) 40% 30% / 300%; box-shadow: 0 .3cqi 1.6cqi #0000002e; }
+.gray .body { position: relative; width: 82.5cqi; box-sizing: border-box; min-height: 43cqi; padding: 9cqi 6.4cqi 5cqi; overflow: hidden; display: flex; flex-direction: column; color: #1a1e23; font-family: Huiwen, "Noto Serif SC", "Songti SC", SimSun, serif; background: linear-gradient(#808991f0, #808991f0), url(art/page.webp) 40% 30% / 300%; box-shadow: 0 .3cqi 1.6cqi #0000002e; }
 .gray.g-down .body { margin: auto 0 17cqi; } .gray.g-low .body { margin: auto 0 8cqi; } .gray.g-up .body { margin: 17cqi 0 auto; } .gray q { font-weight: 400; line-height: 1.75; } .gray.g-end q { text-align: end; }
 .gray .g-foot { display: flex; align-items: flex-end; gap: 4cqi; margin-top: auto; padding-top: 6cqi; } .gray.g-end .g-foot { flex-direction: row-reverse; } .gray .g-by { flex: none; max-width: 60%; font-size: max(11px, 3.7cqi); line-height: 1.3; }
 .gray .note, .gray .from { flex: 1; min-width: 0; margin: 0; font: 400 max(10.5px, 3.05cqi)/1.55 LastChapter, Huiwen, "Noto Serif SC", serif; opacity: 1; } .gray .note { color: #551a21; }

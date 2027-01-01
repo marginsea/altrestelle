@@ -1,4 +1,5 @@
 // 一本书的页面。静默，不连外网。用法：electron test/e2e-tome.js [截图目录]
+const CMD = process.platform === 'darwin' ? 'meta' : 'control';
 const fs = require('fs'), os = require('os'), path = require('path');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-tome-')), shots = process.argv[2];
 Object.assign(process.env, { READER_QUIET: '1', READER_HOME: path.join(dir, 'home'), READER_SAVE_TO: dir, READER_GATE: 'http://127.0.0.1:1/' });
@@ -36,7 +37,7 @@ app.whenReady().then(async () => {
     ok(await js(`return $$('.chap h3').map(e=>e.textContent).join()`) === '题辞,秋夜', '按章分开'); ok(await js(`return $$('.peek .mn').length>4&&$('.peek > div').offsetWidth>40&&$('.tpaper').textContent.includes('两株枣树')`), '导图和文章露出小样'); ok(await js(`return $('.say3').textContent.includes('2 分钟')&&$$('.mons > div').length===2`), '日子对：' + await js(`return $('.say3').textContent`)); await snap('t1-一本书');
     ok(await js(`return $('.ds [aria-label*="读了"]').getAttribute('aria-label').includes('划了 3 句')`), '那天读了多久、划了几句');
     console.log('批注'); { const p = await js(`const r=R('.ln .q');return [r.x+60,r.y+12]`); await hover(p); await z(300); ok(await js(`return getComputedStyle($('.ln .lt')).opacity==='1'`), '指到哪句，哪句出按钮'); await snap('t2-指到'); }
-    await click('批注', '.ln'); await type('沉默反而是满的'); await key('Enter', ['meta']); await until(`[...S.ex.values()].some(x=>x.note==='沉默反而是满的')`, '存下'); ok(await js(`return $('.ln .mine').textContent==='沉默反而是满的'`), '批注写在句子下面');
+    await click('批注', '.ln'); await type('沉默反而是满的'); await key('Enter', [CMD]); await until(`[...S.ex.values()].some(x=>x.note==='沉默反而是满的')`, '存下'); ok(await js(`return $('.ln .mine').textContent==='沉默反而是满的'`), '批注写在句子下面');
     await click('改批注', '.ln'); await type('改坏了'); await key('Escape'); ok(await js(`return $('.ln .mine').textContent==='沉默反而是满的'&&S.at==='tome'`), 'Esc 不改，也不离开');
     console.log('按日子看'); await js(`$$('.ds button').find(b=>b.getAttribute('aria-label').endsWith('划了 1 句')).click()`); await z(200); ok(await js(`return $$('.ln').length===1&&$('.tlines h2').textContent.endsWith('划的')`), '点哪天，只看那天划的'); await snap('t3-那天'); await click('看全部', '.tlines'); ok(await js(`return $$('.ln').length===5`), '回到全部');
     ok(await js(`return $('.tside h2').textContent==='笔记'&&!!$('.tnote')`), '笔记在最上面');

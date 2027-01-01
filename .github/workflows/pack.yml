@@ -1,0 +1,68 @@
+# 打了 v 开头的标签，就在 Windows 上跑测试、做安装包，再放进一个发布草稿。
+# 两个 Mac 包在自己的 Mac 上用 scripts/make-dmg.sh 做，放进草稿再发布
+name: 安装包
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions: { contents: read }
+concurrency: { group: "${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { shell: bash } }
+env: { ELECTRON_BUILDER: 26, READER_SEEN: 1 }
+jobs:
+  test:
+    strategy: { fail-fast: false, matrix: { part: [1, 2, 3, 4, 5] } }
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx electron --version
+      - if: matrix.part == 1
+        run: npm test 2>&1 | tee unit.log
+      - shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - if: "!cancelled()"
+        run: mkdir -p shots && SHOTS=shots SEE="e2e-pencil e2e-pdfsel e2e e2e-type e2e-pair e2e-glass e2e-essay e2e-tome e2e-lang e2e-stack" node test/all.js ${{ matrix.part }}/5 2>&1 | tee shots/part${{ matrix.part }}.log
+      - if: "!cancelled()"
+        uses: actions/upload-artifact@v4
+        with: { name: "see-test${{ matrix.part }}", path: "shots\nunit.log" }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx electron --version
+      - run: npx --yes electron-builder@$ELECTRON_BUILDER --win nsis --x64 --config scripts/win.yml --publish never
+      - shell: pwsh
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: 装上，开起来看
+        run: |
+          mkdir -p see
+          powershell -Command "Start-Process -Wait dist/Reader-Windows.exe -ArgumentList '/S'"
+          exe=$(find "$LOCALAPPDATA/Programs" -name Reader.exe | head -1); echo "$exe"; find "$APPDATA/Microsoft/Windows/Start Menu" "$USERPROFILE/Desktop" -name '*.lnk' | tee see/links.txt
+          LOOK_STAY=9000 node scripts/look.js "$exe" see/win.png 2>&1 | tee see/win.log &
+          p=$!; for i in $(seq 1 60); do [ -f see/win-书架.png ] && break; sleep 1; done; sleep 2
+          powershell -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$b=[System.Windows.Forms.SystemInformation]::VirtualScreen; \$m=New-Object System.Drawing.Bitmap \$b.Width,\$b.Height; [System.Drawing.Graphics]::FromImage(\$m).CopyFromScreen(0,0,0,0,\$m.Size); \$m.Save('see/win-screen.png')" || true
+          wait $p; grep -q "在 shelf" see/win.log
+      - if: "!cancelled()"
+        uses: actions/upload-artifact@v4
+        with: { name: see-windows, path: see }
+      - uses: actions/upload-artifact@v4
+        with: { name: out-windows, path: dist/Reader-Windows.exe }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "out-*", path: out, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" out/* --draft --title "阅读器 ${GITHUB_REF_NAME#v}" --notes-file docs/下载.md

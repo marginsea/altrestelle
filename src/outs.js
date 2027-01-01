@@ -15,7 +15,7 @@ class Outs {
   }
   open(id, view, at, still) {
     if (this.all.has(id) || !this.main()) return;
-    const w = new BrowserWindow({ ...this.#spot(at, view.wide), minWidth: 280, minHeight: 240, show: false, title: view.title, acceptFirstMouse: true, fullscreenable: false, titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', trafficLightPosition: { x: 16, y: 14 }, backgroundColor: view.paper, webPreferences: { ...this.prefs, backgroundThrottling: !this.quiet } }), o = { w, view, still }; this.all.set(id, o);
+    const w = new BrowserWindow({ ...this.#spot(at, view.wide), minWidth: 280, minHeight: 240, show: false, title: view.title, autoHideMenuBar: true, acceptFirstMouse: true, fullscreenable: false, titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', trafficLightPosition: { x: 16, y: 14 }, backgroundColor: view.paper, webPreferences: { ...this.prefs, backgroundThrottling: !this.quiet } }), o = { w, view, still }; this.all.set(id, o);
     w.webContents.on('will-navigate', (e) => e.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.on('page-title-updated', (e) => e.preventDefault());
     const place = () => { clearTimeout(o.t); o.t = setTimeout(() => { if (!w.isDestroyed() && this.all.get(id) === o) { const b = w.getBounds(); this.say(id, { kind: 'place', at: { x: b.x, y: b.y, w: b.width, h: b.height } }); } }, 300); }; w.on('move', place); w.on('resize', place);
     // 人自己把窗口关了，就是放回去；退出、收起来时关的不算，下回还在

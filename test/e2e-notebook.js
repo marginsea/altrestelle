@@ -49,5 +49,5 @@ app.whenReady().then(async () => {
     await js(`S.set.paper='night';window.app.applyLook?.()`); await z(300); w.setContentSize(900, 640); await z(500); ok(await js(`return document.documentElement.scrollWidth<=innerWidth`), '小窗口不溢出'); await snap('n7-小窗');
     const e2 = errors.filter((e) => !/Content Security Policy|Refused|Failed to load|ERR_|ResizeObserver/.test(e)); ok(!e2.length, '没有报错 ' + e2.slice(0, 2).join(' | '));
   } catch (e) { bad++; console.log('  ✗', e.message); await snap('出错'); }
-  console.log(bad ? `有 ${bad} 处不对` : '全部通过'); fs.rmSync(dir, { recursive: true, force: true }); app.exit(bad ? 1 : 0);
+  console.log(bad ? `有 ${bad} 处不对` : '全部通过'); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows 不让删还开着的，留给系统清 */ } app.exit(bad ? 1 : 0);
 });

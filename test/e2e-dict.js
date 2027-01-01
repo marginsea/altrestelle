@@ -57,5 +57,5 @@ app.whenReady().then(async () => {
     }
     ok(!errors.length, '没有报错 ' + errors.slice(0, 3).join(' ; '));
   } catch (e) { bad++; console.log('  ✗', e.message); await snap('坏').catch(() => {}); }
-  fs.rmSync(dir, { recursive: true, force: true }); console.log(bad ? `${bad} 处不对` : '都对'); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 2500); app.exit(bad ? 1 : 0);
+  try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows 不让删还开着的，留给系统清 */ } console.log(bad ? `${bad} 处不对` : '都对'); setTimeout(() => process.kill(process.pid, 'SIGKILL'), 2500); app.exit(bad ? 1 : 0);
 });

@@ -1,8 +1,9 @@
-// 做成能双击的应用：npm run app → dist/阅读器.app。只给这台 Mac 自己用，没有开发者签名。
+// 做成能双击的应用：npm run app → dist/阅读器.app。没有开发者签名。
+// READER_ELECTRON 指到另一种芯片的 Electron.app，就做那一种；READER_OUT 是放在哪
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync: sh } = require('child_process');
 process.noAsar = true; app.dock?.hide(); setTimeout(() => { console.log('超时'); app.exit(2); }, 60000);
-const root = path.join(__dirname, '..'), out = path.join(root, 'dist', '阅读器.app'), pkg = require('../package.json');
+const root = path.join(__dirname, '..'), out = path.resolve(process.env.READER_OUT ?? path.join(root, 'dist', '阅读器.app')), pkg = require('../package.json');
 app.whenReady().then(async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-app-')), made = path.join(tmp, '阅读器.app');
   try {
@@ -11,7 +12,7 @@ app.whenReady().then(async () => {
     await w.webContents.executeJavaScript('document.fonts.load(\'900 168px "Noto Serif SC"\', "读").then(() => new Promise((r) => setTimeout(r, 500)))');
     const img = await w.webContents.capturePage(), set = path.join(tmp, 'i.iconset'); fs.mkdirSync(set);
     for (const n of [16, 32, 128, 256, 512]) for (const k of [1, 2]) fs.writeFileSync(path.join(set, `icon_${n}x${n}${k === 2 ? '@2x' : ''}.png`), img.resize({ width: n * k, height: n * k, quality: 'best' }).toPNG());
-    sh('cp', ['-Rc', path.join(root, 'node_modules/electron/dist/Electron.app'), made]);
+    sh('cp', ['-Rc', process.env.READER_ELECTRON ?? path.join(root, 'node_modules/electron/dist/Electron.app'), made]);
     const c = path.join(made, 'Contents'), res = path.join(c, 'Resources'), to = path.join(res, 'app');
     sh('iconutil', ['-c', 'icns', set, '-o', path.join(res, 'reader.icns')]);
     fs.rmSync(path.join(res, 'default_app.asar'), { force: true }); fs.rmSync(path.join(res, 'electron.icns'), { force: true }); fs.mkdirSync(to);

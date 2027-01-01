@@ -12,5 +12,5 @@ app.whenReady().then(async () => {
   await wc.loadURL(link); await z(8000);
   const read = () => wc.executeJavaScript(`JSON.stringify({white:document.body.classList.contains('wr_whiteTheme'),bg:getComputedStyle(document.body).backgroundColor,page:getComputedStyle(document.querySelector('.readerChapterContent')).backgroundColor,canvas:document.querySelectorAll('canvas').length})`);
   console.log('打开时', await read());
-  fs.rmSync(dir, { recursive: true, force: true }); app.exit();
+  try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* Windows 不让删还开着的，留给系统清 */ } app.exit();
 });

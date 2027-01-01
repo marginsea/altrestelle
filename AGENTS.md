@@ -2,7 +2,11 @@
 
 用户把这个仓库的地址给你，说“帮我装上”。照下面做，做完用一两句大白话告诉对方怎么打开。不用解释代码。
 
-## 装（macOS）
+## 最省事的装法
+
+https://github.com/marginsea/altrestelle/releases/latest 有做好的：`Reader-Windows.exe`、`Reader-Mac-M.dmg`（M 芯片）、`Reader-Mac-Intel.dmg`。安装包没有开发者签名，头一回打开系统会拦，放行的几步在 https://marginsea.github.io/altrestelle ，让用户自己点，不要替他关掉系统的安全检查。想要手写字体，或者想自己从代码做，再照下面来。
+
+## 从代码做（macOS）
 
 1. 看有没有 `git` 和 Node.js 22.12 以上（`node -v`）。没有就先问用户，同意了再从官方渠道装。
 2. 把仓库放到用户同意的位置，比如“文稿”里，进到那个文件夹。
@@ -27,13 +31,15 @@ ditto "dist/阅读器.app" "/Applications/阅读器.app" && open "/Applications/
 
 应用是在用户自己电脑上做出来的，没有开发者签名。正常不会被系统拦；真被拦了，让用户自己去“系统设置 → 隐私与安全性”里放行，不要替他关掉系统的安全检查。
 
-## Windows 和 Linux
+## 从代码做（Windows）
 
-没有试过，也没有打包脚本。可以 `npm ci` 之后用 `npm start` 直接跑，先告诉用户这一点。
+`npm ci` 之后跑 `npx electron-builder@26 --win nsis --x64 --config scripts/win.yml --publish never`，做好的在 `dist/Reader-Windows.exe`。只想跑起来看看用 `npm start`。
+
+Linux 没有试过，可以 `npm start`，先告诉用户这一点。
 
 ## 更新
 
-在仓库文件夹里 `git pull`，再从 `npm ci` 做起。书、划线、笔记存在系统的应用数据文件夹里，和仓库分开，更新和重装都不会丢。
+用安装包的：下载新的再装一遍。从代码做的：在仓库文件夹里 `git pull`，再从 `npm ci` 做起。书、划线、笔记存在系统的应用数据文件夹里，和仓库分开，更新和重装都不会丢。
 
 ## 要让用户自己填的，你不要经手
 

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>阅读器</title>
+<meta name="description" content="极简阅读器，Windows 和 Mac 都能用"><meta property="og:image" content="https://marginsea.github.io/altrestelle/site/hero.webp">
+<link rel="icon" href="site/icon.png"><link rel="stylesheet" href="site/font.css">
+<style>
+* { box-sizing: border-box; } html { background: #04070f; } body { margin: 0; color: #f0efec; font: 17px/1.7 Song, "Songti SC", SimSun, serif; -webkit-font-smoothing: antialiased; }
+.hero { min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: max(14svh, 70px) 24px 54px; background: #04070f url(site/hero.webp) 52% 0 / cover; position: relative; }
+h1 { margin: 0; width: min(760px, 86vw); } h1 img { display: block; width: 100%; height: auto; }
+.get { margin-top: auto; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.get a, .get button { font: 600 17px/1 Song, "Songti SC", SimSun, serif; color: #f0efec; text-decoration: none; padding: 19px 30px; min-width: 190px; text-align: center; border: 1px solid #f0efec8c; background: #060b16a6; cursor: pointer; transition: background .2s, color .2s; }
+.get a:hover, .get button:hover, .get .mine { background: #f0efec; color: #0a1422; } .get.any:hover .mine:not(:hover) { background: #060b16a6; color: #f0efec; } .get :focus-visible { outline: 2px solid #e0b074; outline-offset: 3px; }
+.cred { position: absolute; right: 16px; bottom: 12px; font-size: 12px; opacity: .6; }
+.how { background: #f6f3ea; color: #1f1c1a; } .how > div { max-width: 980px; margin: auto; padding: 84px 30px 96px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+h2 { font-weight: 600; font-size: 25px; line-height: 1.35; margin: 0 0 20px; } ol { margin: 0; padding: 0; list-style: none; counter-reset: n; } li { counter-increment: n; display: grid; grid-template-columns: 34px 1fr; padding: 13px 0; border-top: 1px solid #0002; } li::before { content: counter(n); font-weight: 600; color: #9a5b3c; }
+.chip { margin: 20px 0 0; padding-top: 13px; border-top: 1px solid #0002; } footer { background: #f6f3ea; text-align: center; padding: 0 0 46px; } footer a { color: #7a4a33; text-underline-offset: 4px; }
+@media (max-width: 760px) { .hero { background-position: 56% 0; } .get { flex-direction: column; width: 100%; max-width: 330px; } .how > div { grid-template-columns: 1fr; gap: 54px; padding: 58px 24px 64px; } }
+[hidden] { display: none !important; }
+</style></head><body>
+<main class="hero"><h1><img src="site/said.webp" width="1426" height="364" alt="Per aspera ad astra 循此苦旅，以达繁星"></h1>
+<nav class="get any" id="get"><a id="win" href="https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Windows.exe">Windows</a><a id="m" href="https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-M.dmg">Mac（M 芯片）</a><a id="intel" href="https://github.com/marginsea/altrestelle/releases/latest/download/Reader-Mac-Intel.dmg">Mac（Intel）</a></nav>
+<div class="get" id="phone" hidden><button id="copy">复制网址，到电脑上打开</button></div><span class="cred">ESO/S. Brunier</span></main>
+<section class="how"><div>
+<div><h2>Windows</h2><ol><li>双击下载好的 Reader-Windows</li><li>弹出蓝色提示，点“更多信息”</li><li>点“仍要运行”，装好会自己打开</li></ol></div>
+<div><h2>Mac</h2><ol><li>双击下载好的文件，把阅读器拖到右边</li><li>打开阅读器，弹出提示后点“完成”</li><li>打开“系统设置”，点“隐私与安全性”，拉到底</li><li>点“仍要打开”，以后不会再问</li></ol><p class="chip">是 M 还是 Intel：点屏幕左上角的苹果，再点“关于本机”，看“芯片”或“处理器”那一行</p></div>
+</div></section><footer><a href="https://github.com/marginsea/altrestelle">源代码</a></footer>
+<script>
+const ua = navigator.userAgent, $ = (i) => document.getElementById(i), mine = (i) => $(i).classList.add('mine');
+if (/Android|iPhone|iPad|Mobile/.test(ua) || /Mac/.test(ua) && navigator.maxTouchPoints > 1) {
+  $('get').hidden = true; $('phone').hidden = false;
+  $('copy').onclick = async () => { const u = location.href.split('#')[0]; try { await navigator.clipboard.writeText(u); } catch { const t = document.createElement('textarea'); t.value = u; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); } $('copy').textContent = '复制好了'; };
+} else if (/Windows/.test(ua)) mine('win');
+else if (/Mac/.test(ua)) { const h = navigator.userAgentData?.getHighEntropyValues; h ? navigator.userAgentData.getHighEntropyValues(['architecture']).then((v) => mine(v.architecture === 'x86' ? 'intel' : 'm')) : mine('m'); }
+</script></body></html>

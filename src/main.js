@@ -8,7 +8,8 @@ const QUIET = process.env.READER_QUIET === '1';
 if (process.env.READER_HOME) app.setPath('userData', process.env.READER_HOME);
 // 测试时绝不弹报错框：收尾删了临时文件夹、正好还要存一次，不算错；别的错写出来，让测试没通过
 if (QUIET) process.on('uncaughtException', (e) => { if (e.code === 'ENOENT' && process.env.READER_HOME && e.path?.startsWith(process.env.READER_HOME) && !fs.existsSync(path.dirname(e.path))) return; console.log('  ✗ 主进程出错', e.stack); app.exit(1); });
-if (QUIET) { app.dock?.hide(); app.commandLine.appendSwitch('use-mock-keychain'); }
+if (QUIET) { app.dock?.hide(); app.commandLine.appendSwitch('use-mock-keychain'); app.commandLine.appendSwitch('force-prefers-no-reduced-motion'); app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion'); } // 测的是动起来的样子，不管这台电脑关没关动画
+if (process.platform !== 'darwin') app.commandLine.appendSwitch('enable-features', 'OverlayScrollbar,FluentOverlayScrollbar'); // 滚动条像 Mac 上那样细，没有两头的小箭头
 const ROOT = path.join(__dirname, '..');
 const TYPES = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', gif: 'image/gif', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', json: 'application/json' };
 // 书里可能夹带脚本：只许运行应用自己的脚本，书页里的内联脚本和外网请求都不放行
@@ -21,7 +22,8 @@ const talks = new Map(); // 正在讲的，随时能停
 let gathering = null, poster = null; // 正在收的划线；正要存图的海报
 const kept = new Map(); // 从微信读书取来的书籍资料，半小时内不重复取
 let glassWin = null, glassLeft = 0, tray = null, heading = null, quitting = false; // 玻璃看板；点了它以后要去的地方
-const waiting = []; // 从访达双击或拖到图标上的书，等界面来取
+const MAC = process.platform === 'darwin', BOOKS = /\.(epub|pdf|txt|mobi|azw3|fb2|cbz)$/i, given = (argv) => argv.slice(1).filter((a) => BOOKS.test(a) && fs.existsSync(a)); // Windows 上双击的书写在启动命令里
+const waiting = MAC ? [] : given(process.argv); // 从访达双击或拖到图标上的书，等界面来取
 app.on('open-file', (e, f) => { e.preventDefault(); waiting.push(f); if (win) { if (!QUIET) win.show(); tell('files'); } else if (store) createWindow(); });
 
 function serve(req) {
@@ -49,17 +51,17 @@ const prefs = { preload: path.join(__dirname, 'preload.js'), sandbox: true, cont
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1240, height: 840, minWidth: 760, minHeight: 560, show: false, title: '阅读器',
+    width: 1240, height: 840, minWidth: 760, minHeight: 560, show: false, title: '阅读器', autoHideMenuBar: true,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', trafficLightPosition: { x: 18, y: 18 },
     backgroundColor: '#fcfbfa', webPreferences: { ...prefs, backgroundThrottling: !QUIET },
   });
-  if (!QUIET) win.once('ready-to-show', () => win.show());
+  if (!QUIET || process.env.READER_SEEN) win.once('ready-to-show', () => { win.show(); if (QUIET) win.focus(); }); // READER_SEEN：在没人用的 Windows 机器上测，窗口要亮着，藏着的它不怎么刷新
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   // 只有共读的那一块能拿到单独的窗口去：浮在别的软件上面，边做别的边看得见人
   win.webContents.setWindowOpenHandler(({ url, frameName, features }) => {
     // 一张脸单独一个小窗
-    if (url === 'reader://app/ui/club.html' && /^clubface-[0-9a-f]{32}$/.test(frameName)) { const n = (k) => { const v = +(features.match(new RegExp(`(?:^|,)${k}=(-?\\d{1,5})(?:,|$)`))?.[1] ?? NaN); return Number.isFinite(v) ? v : undefined; }; return { action: 'allow', overrideBrowserWindowOptions: { width: Math.max(100, Math.min(1600, n('width') ?? 200)), height: Math.max(75, Math.min(1200, n('height') ?? 150)), ...(n('left') != null && n('top') != null ? { x: n('left'), y: n('top') } : {}), minWidth: 100, minHeight: 75, show: !QUIET, frame: false, ...(process.platform === 'darwin' ? { titleBarStyle: 'customButtonsOnHover' } : {}), alwaysOnTop: true, fullscreenable: false, backgroundColor: paper, webPreferences: { ...prefs, backgroundThrottling: false } } }; }
-    if (url === 'reader://app/ui/club.html') return { action: 'allow', overrideBrowserWindowOptions: { width: 340, height: 640, minWidth: 270, minHeight: 380, show: !QUIET, title: '共读', titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', trafficLightPosition: { x: 12, y: 11 }, alwaysOnTop: true, fullscreenable: false, backgroundColor: paper, webPreferences: { ...prefs, backgroundThrottling: false } } };
+    if (url === 'reader://app/ui/club.html' && /^clubface-[0-9a-f]{32}$/.test(frameName)) { const n = (k) => { const v = +(features.match(new RegExp(`(?:^|,)${k}=(-?\\d{1,5})(?:,|$)`))?.[1] ?? NaN); return Number.isFinite(v) ? v : undefined; }; return { action: 'allow', overrideBrowserWindowOptions: { width: Math.max(100, Math.min(1600, n('width') ?? 200)), height: Math.max(75, Math.min(1200, n('height') ?? 150)), ...(n('left') != null && n('top') != null ? { x: n('left'), y: n('top') } : {}), minWidth: 100, minHeight: 75, show: !QUIET, frame: !MAC, autoHideMenuBar: true, ...(process.platform === 'darwin' ? { titleBarStyle: 'customButtonsOnHover' } : {}), alwaysOnTop: true, fullscreenable: false, backgroundColor: paper, webPreferences: { ...prefs, backgroundThrottling: false } } }; }
+    if (url === 'reader://app/ui/club.html') return { action: 'allow', overrideBrowserWindowOptions: { width: 340, height: 640, minWidth: 270, minHeight: 380, show: !QUIET, title: '共读', autoHideMenuBar: true, titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', trafficLightPosition: { x: 12, y: 11 }, alwaysOnTop: true, fullscreenable: false, backgroundColor: paper, webPreferences: { ...prefs, backgroundThrottling: false } } };
     openOut(url); return { action: 'deny' };
   });
   win.webContents.on('did-create-window', (w) => { w.webContents.on('will-navigate', (e) => { if (e.url !== 'reader://app/ui/club.html') e.preventDefault(); }); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); });
@@ -85,7 +87,7 @@ function openGlass() {
     w.webContents.send('glass:show'); if (!QUIET) { w.show(); w.focus(); }
   };
   if (glassWin) return show();
-  const w = glassWin = new BrowserWindow({ width: 408, height: 680, show: false, frame: false, resizable: false, movable: false, skipTaskbar: true, title: '玻璃看板', alwaysOnTop: true, minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#00000000', webPreferences: { ...prefs, backgroundThrottling: !QUIET }, ...(process.platform === 'darwin' ? { type: 'panel', vibrancy: 'popover', visualEffectState: 'active' } : { backgroundMaterial: 'acrylic' }) });
+  const w = glassWin = new BrowserWindow({ width: 408, height: 680, show: false, frame: false, resizable: false, movable: false, skipTaskbar: true, title: '玻璃看板', alwaysOnTop: true, minimizable: false, maximizable: false, fullscreenable: false, backgroundColor: '#00000000', webPreferences: { ...prefs, backgroundThrottling: !QUIET }, ...(process.platform === 'darwin' ? { type: 'panel', vibrancy: 'popover', visualEffectState: 'active' } : +(require('os').release().split('.')[2] ?? 0) >= 22621 ? { backgroundMaterial: 'acrylic' } : { backgroundColor: '#f4efe4' }) }); // 毛玻璃要较新的 Windows 11，旧的用纸色打底
   w.webContents.on('will-navigate', (e) => e.preventDefault()); w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.on('blur', () => { if (!QUIET && w.isVisible()) { glassLeft = Date.now(); w.hide(); } });
   w.on('close', (e) => { if (!quitting) { e.preventDefault(); w.hide(); } }); w.on('closed', () => { if (glassWin === w) glassWin = null; });
@@ -93,7 +95,7 @@ function openGlass() {
 }
 function makeTray() {
   if (QUIET) return;
-  const icon = nativeImage.createFromPath(path.join(ROOT, 'ui/trayTemplate.png')); icon.setTemplateImage(true); tray = new Tray(icon); tray.setToolTip(say('阅读器'));
+  const icon = nativeImage.createFromPath(path.join(ROOT, MAC ? 'ui/trayTemplate.png' : 'ui/tray.ico')); icon.setTemplateImage(true); tray = new Tray(icon); tray.setToolTip(say('阅读器'));
   tray.on('click', openGlass); tray.on('right-click', () => { glassWin?.hide(); tray.popUpContextMenu(Menu.buildFromTemplate([{ label: say('玻璃看板'), click: openGlass }, { label: say('打开阅读器'), click: () => api.glassOpen('') }, { type: 'separator' }, { role: 'quit', label: say('退出') }])); });
 }
 
@@ -147,7 +149,7 @@ function closeView() { if (view) { win?.contentView.removeChildView(view); view.
 
 // 密钥由系统的钥匙串加密。每次重新打包，系统都当它是新程序，会再问一次；没点允许就读不到、也存不进。
 // 读不到就直说；存不进就只放在内存里，这一次照样能用，不写到盘上
-const held = {}, SHUT = '系统没让阅读器读存着的密钥。退出重开，钥匙串问的时候点“始终允许”；或者重新填一次';
+const held = {}, SHUT = '系统没让阅读器读存着的密钥。退出重开，' + (MAC ? '钥匙串问的时候点“始终允许”；' : '') + '或者重新填一次';
 function openKey(name) {
   if (held[name]) return held[name]; const k = store.data.settings[name]; if (!k) return null;
   try { return safeStorage.decryptString(Buffer.from(k, 'base64')); } catch { throw new Error(SHUT); }
@@ -437,7 +439,7 @@ function menu() {
 
 if (!process.env.READER_HOME && !app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.on('second-instance', (_e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } if (!MAC) { const l = given(argv); if (l.length) { waiting.push(...l); tell('files'); } } });
   app.whenReady().then(() => {
     store = new Store(path.join(app.getPath('userData'), 'library'));
     const safe = safeStorage.isEncryptionAvailable();
@@ -453,7 +455,7 @@ else {
     protocol.handle('reader', serve); stayIn(); stayIn('persist:douban', /(^|\.)douban\.com$/);
     douban = new Douban({ store, keep: (sid, b) => covers.keep(path.join(store.dir, 'covers'), sid, b), quiet: !!QUIET, gap: Number(process.env.READER_DOUBAN && process.env.READER_GAP) || 2600, tell: (x) => tell('douban', x), out: openOut, session: () => session.fromPartition('persist:douban'),
       who: async () => { const c = (await session.fromPartition('persist:douban').cookies.get({ name: 'dbcl2' }))[0]; return c ? /^"?(\d{1,15}):/.exec(c.value)?.[1] ?? '' : null; }, // 没登录是 null，登了认不出是空
-      window: () => new BrowserWindow({ width: 1060, height: 780, minWidth: 700, minHeight: 500, show: !QUIET, title: '豆瓣', webPreferences: { partition: 'persist:douban', sandbox: true, contextIsolation: true } }) });
+      window: () => new BrowserWindow({ width: 1060, height: 780, minWidth: 700, minHeight: 500, show: !QUIET, title: '豆瓣', autoHideMenuBar: true, webPreferences: { partition: 'persist:douban', sandbox: true, contextIsolation: true } }) });
     if (!QUIET) { setTimeout(() => douban.fresh(), 9000); setInterval(() => douban.fresh(), 3 * 36e5); }
     nativeTheme.themeSource = 'light'; import('../ui/lang.js').then((m) => { tongue = m; if (say('书') !== '书') { menu(); tray?.setToolTip(say('阅读器')); } }).catch(() => {}); menu(); makeTray(); createWindow();
     app.on('activate', () => { if (!win) createWindow(); });

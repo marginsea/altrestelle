@@ -1050,6 +1050,7 @@ AI 讲的=By AI
 胡涂体=Hutu
 思源宋体=Source Han Serif
 苹方黑体=PingFang
+微软雅黑=Microsoft YaHei
 跟着中文=Same as Chinese
 写几个字=Add words
 贴一块画=Add a picture

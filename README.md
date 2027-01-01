@@ -6,21 +6,15 @@
 
 ## 装
 
-让你的 AI 装：把这个网页的地址发给它，说
+打开 **https://marginsea.github.io/altrestelle** ，点自己的电脑那个按钮。Windows 和 Mac 都有，照页面上的几步放行一次就能用。
 
-> 照里面的 AGENTS.md 帮我装上。
+自己从代码做（要 Node.js 22.12 以上），先 `npm ci`，再：
 
-自己装（macOS，要 Node.js 22.12 以上），做好的在 `dist/阅读器.app`：
+- Mac：`npm run app`，做好的在 `dist/阅读器.app`
+- Windows：`npx electron-builder@26 --win nsis --x64 --config scripts/win.yml --publish never`，做好的在 `dist/Reader-Windows.exe`
+- 只想跑起来看看：`npm start`
 
-```bash
-npm ci
-```
-
-```bash
-npm run app
-```
-
-只想跑起来看看用 `npm start`。Windows 和 Linux 没有试过。
+也可以让你的 AI 装：把这个网页的地址发给它，说“照里面的 AGENTS.md 帮我装上”。Linux 没有试过。
 
 ## 能做什么
 

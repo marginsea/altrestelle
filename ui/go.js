@@ -1,4 +1,5 @@
 // ⌘K：一处找到。书、划过的句子、能做的事，都在一个框里；不打字时，摆着刚读的书和今天重看的一句
+import { keys } from './os.js';
 import { say } from './lang.js';
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 // 命中的字加深。只建文字节点
@@ -30,7 +31,7 @@ export class Go {
     // 今天重看的一句，一天之内不变
     const day = Math.floor((Date.now() / 6e4 - new Date().getTimezoneOffset()) / 1440), old = cards.filter((x) => Date.now() - x.created > 6048e5), pool = old.length ? old : cards;
     group(q ? '句子' : '今天重看', q ? cards.filter((x) => has(x.quote, x.note, x.theirs)).sort((a, b) => b.created - a.created).slice(0, 8) : pool.length ? [pool[day * 7919 % pool.length]] : [], (x) => { const hit = [x.quote, x.note, x.theirs].find((t) => t && has(t)) ?? x.quote; return [near(hit, q), `《${x.title}》`, () => this.h.openCard(x)]; });
-    group('做什么', this.h.acts().filter(([n, , more]) => !q || has(n, say(n), more)), ([n, fn, , key]) => [say(n), key, fn]);
+    group('做什么', this.h.acts().filter(([n, , more]) => !q || has(n, say(n), more)), ([n, fn, , key]) => [say(n), keys(key), fn]);
     if (!rows.length) box.append(make('p', { textContent: '没有找到' }));
     box.scrollTop = 0; this.point();
   }

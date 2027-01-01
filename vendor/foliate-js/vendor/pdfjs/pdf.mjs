@@ -14113,6 +14113,7 @@ class TextLayer {
           return;
         }
         this.#lang ??= value.lang;
+        this.#container.lang = this.#lang || ""; // 阅读器改的：页面是中文的，不写明的话 Windows 会给这层字换一款衬线
         Object.assign(this.#styleCache, value.styles);
         this.#processItems(value.items);
         pump();
@@ -14318,6 +14319,7 @@ class TextLayer {
         alpha: false,
         willReadFrequently: true
       });
+      ctx.textRendering = "geometricPrecision"; // 阅读器改的：和页面上那层字用同一种量法，Windows 上选字的底色才不会宽出去
       this.#canvasContexts.set(lang, ctx);
       this.#canvasCtxFonts.set(ctx, {
         size: 0,

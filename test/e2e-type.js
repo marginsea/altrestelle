@@ -16,7 +16,7 @@ const count = async (s, most, what) => { const l = await names(s); console.log(`
 const has = async (list, what) => { const l = await names('#pop'), no = list.filter((t) => !l.includes(t)); ok(!no.length, `${what}里一样不少 ${no.length ? '缺 ' + no.join(' ') : ''}`); const r = await js(`const r=$('#pop').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight`); ok(r, '单子没有出界'); };
 const select = (t) => js(`const d=D(),w=d.createTreeWalker(d.body,4);let n;while(n=w.nextNode()){const i=n.data.indexOf(${JSON.stringify(t)});if(i>=0&&n.parentElement.localName==='p'){const r=d.createRange();r.setStart(n,i);r.setEnd(n,i+${t.length});const s=d.getSelection();s.removeAllRanges();s.addRange(r);d.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));return}}`);
 process.on('unhandledRejection', (e) => { console.log('  ✗', e.message); app.exit(1); });
-const OWN = require('fs').existsSync(require('path').join(__dirname, '../ui/fonts/own/hemgjord.otf')); // 公开的版本里没有这一夹字体
+const MAC = process.platform === 'darwin'; const OWN = require('fs').existsSync(require('path').join(__dirname, '../ui/fonts/own/hemgjord.otf')); // 公开的版本里没有这一夹字体
 app.whenReady().then(async () => {
   setTimeout(() => { console.log('超时'); app.exit(2); }, 60000);
   const step = async (f) => { try { await f(); } catch (e) { bad++; console.log('  ✗', e.message); } };
@@ -27,14 +27,14 @@ app.whenReady().then(async () => {
   const tap = (name) => js(`const b=$$('#plates .tys button').find(b=>b.querySelector('small').textContent===${JSON.stringify(name)});if(!b)throw Error('没有 ${name}');b.click()`.replace('${name}', name));
   await step(async () => {
     console.log('正文'); await js(`$('#lookBtn')?.click()`); if (await js(`return $('#look').hidden`)) await click('版式', '#bar'); await until(`!$('#look').hidden`, '版式'); await snap('1-版式'); await js(`$('#look .fnow').click()`); await until(`$('#plates').open`, '字体弹层'); await js(`await document.fonts.ready`); await z(1200); await snap('2-正文字体');
-    ok(await js(`return $$('#plates .tys:not(.en) button').length`) >= (OWN ? 14 : 13), '中文有十几款'); ok(await js(`return $$('#plates .tys.en button').length`) >= (OWN ? 17 : 9), '英文有好些款');
+    ok(await js(`return $$('#plates .tys:not(.en) button').length`) >= (OWN ? 14 : 13), '中文有十几款'); ok(await js(`return $$('#plates .tys.en button').length`) >= (OWN ? 17 : 9) - (MAC ? 0 : 4), '英文有好些款');
     const bad1 = await js(`const o=[];for(const s of $$('#plates .tys span')){const f=getComputedStyle(s).fontFamily.split(',')[0].replaceAll('"','').trim(),l=await document.fonts.load('23px "'+f+'"',s.textContent).catch(()=>null);if(/^(Cn|En)-/.test(f)&&!l?.length)o.push(f)}return o`); ok(!bad1.length, '每款字体文件都装得上 ' + bad1.join(' '));
-    await tap('龙藏体'); await tap('Iowan Old Style'); ok(/^"?En-iowan/.test(await face('p', 'D()')) && /Cn-longcang/.test(await face('p', 'D()')), '书里换成了龙藏体加 Iowan'); ok(!/longcang/.test(await face('body')), '界面没跟着变');
+    await tap('龙藏体'); await tap(MAC ? 'Iowan Old Style' : 'Palatino'); ok((MAC ? /^"?En-iowan/ : /^"?En-palatino/).test(await face('p', 'D()')) && /Cn-longcang/.test(await face('p', 'D()')), '书里换成了龙藏体加英文那款'); ok(!/longcang/.test(await face('body')), '界面没跟着变');
     ok(await js(`return !/Eq-/.test(getComputedStyle(D().querySelector('p')).fontFamily)`), '中文书的引号还是中文的');
-    await click('好了', '#plates'); await z(700); await snap('3-书里'); ok(/龙藏体，Iowan/.test(await js(`return $('#look .fnow').textContent`)), '版式里写着现在是哪款'); await click('换回原来的', '#look'); ok(/^"?Noto/.test(await face('p', 'D()')), '换回原来的');
+    await click('好了', '#plates'); await z(700); await snap('3-书里'); ok(/龙藏体，(Iowan|Palatino)/.test(await js(`return $('#look .fnow').textContent`)), '版式里写着现在是哪款'); await click('换回原来的', '#look'); ok(/^"?Noto/.test(await face('p', 'D()')), '换回原来的');
   });
   await step(async () => {
-    console.log('界面'); await js(`cmd.shelf?.()`); for (const [cn, en, n] of [['霞鹜文楷', OWN ? 'Last Chapter' : 'IM Fell', '4'], ['京華老宋', 'Baskerville', '5'], ['鸿雷拙书', OWN ? 'Fountain Pen' : 'Georgia', '6']]) { await js(`document.querySelector('#moreBtn').click()`); await click('字体', '#pop'); await until(`$('#plates').open`, '字体弹层'); await tap(cn); await tap(en); await z(500); if (n === '4') await snap('4a-界面字体'); await click('好了', '#plates'); await z(300); await snap(n + '-书架'); }
+    console.log('界面'); await js(`cmd.shelf?.()`); for (const [cn, en, n] of [['霞鹜文楷', OWN ? 'Last Chapter' : 'IM Fell', '4'], ['京華老宋', MAC ? 'Baskerville' : 'Palatino', '5'], ['鸿雷拙书', OWN ? 'Fountain Pen' : 'Georgia', '6']]) { await js(`document.querySelector('#moreBtn').click()`); await click('字体', '#pop'); await until(`$('#plates').open`, '字体弹层'); await tap(cn); await tap(en); await z(500); if (n === '4') await snap('4a-界面字体'); await click('好了', '#plates'); await z(300); await snap(n + '-书架'); }
     ok(/Cn-zhuoshu/.test(await face('body')) && (OWN ? /^"?En-pen/ : /^"?En-georgia/).test(await face('body')), '界面换成鸿雷拙书加英文'); ok((await js(`return (await window.api.state()).settings.uiFont`)) === 'zhuoshu', '记得住');
   });
   const e = errors.filter((m) => !/Content Security Policy|Failed to load|ERR_|ResizeObserver loop/i.test(m)); ok(!e.length, '没有意外报错 ' + e.slice(0, 2).join(' | '));

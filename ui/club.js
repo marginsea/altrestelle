@@ -1,6 +1,7 @@
 // 共读：几个书友翻同一本书。有人领读，别人跟着翻；自己翻开就是自己看，点一下又跟回去。
 // 能指一句给大家看、说话、在页上画、一起画一张白纸，也能开摄像头和麦克风。
 // 人、谈话、按钮都能从格子里拖出来随处摆（club-free.js），拖出窗口就自己成一个小窗，整块也能拿到单独的窗口去
+import { keys } from './os.js';
 import { ARTS } from './arts.js';
 import { Calls } from './club-rtc.js';
 import { Ink, HUES } from './club-ink.js';
@@ -273,7 +274,7 @@ export class Club {
     const { ink, free } = this; if (!ink.tool || !this.on || document.body.dataset.at !== 'read') return free.hide('pens'); const p = this.pens ??= make('div', { className: 'clpens' }), on = (b, v) => { b.setAttribute('aria-pressed', v); return b; }, set = (f) => () => { f(); if (['rub', 'move', 'hand'].includes(ink.tool)) this.draws(this.pen && !['rub', 'move'].includes(this.pen) ? this.pen : 'pen'); else this.drawPens(); }, gap = () => make('i', { className: 'gap' });
     const k = [ink.tool, ink.hue, ink.w, ink.mine().length > 0, this.color(this.me)].join(); if (p.dataset.k !== k) {
       p.dataset.k = k; const kind = (t, name, tip = '') => on(btn(name, () => this.draws(t), '', { title: tip }), ink.tool === t);
-      p.replaceChildren(kind('pen', '笔'), kind('mark', '荧光'), kind('line', '直线', '按住 ⇧ 走正'), kind('arrow', '箭头', '按住 ⇧ 走正'), kind('box', '框', '按住 ⇧ 是正方'), kind('oval', '圈', '按住 ⇧ 是正圆'), kind('text', '写字', '点哪写哪，再点写过的就能改'), gap(), kind('move', '挪', '拖自己画的'), kind('rub', '橡皮', '只擦自己画的'), kind('hand', '手指', '不留痕，大家看得见你指着哪'), gap(),
+      p.replaceChildren(kind('pen', '笔'), kind('mark', '荧光'), kind('line', '直线', keys('按住 ⇧ 走正')), kind('arrow', '箭头', keys('按住 ⇧ 走正')), kind('box', '框', keys('按住 ⇧ 是正方')), kind('oval', '圈', keys('按住 ⇧ 是正圆')), kind('text', '写字', '点哪写哪，再点写过的就能改'), gap(), kind('move', '挪', '拖自己画的'), kind('rub', '橡皮', '只擦自己画的'), kind('hand', '手指', '不留痕，大家看得见你指着哪'), gap(),
         ...HUES.map((c) => { const b = on(btn('', set(() => { ink.hue = c; }), 'hue', { title: c ? '' : '我的颜色' }), ink.hue === c); b.style.setProperty('--h', c === '#26222a' ? 'var(--ink)' : c || this.color(this.me)); b.setAttribute('aria-label', c ? '颜色' : '我的颜色'); return b; }), gap(), ...['细', '中', '粗'].map((t, i) => on(btn(t, set(() => { ink.w = i; })), ink.w === i)), gap(), ...(ink.mine().length ? [btn('退一笔', () => ink.back()), btn('全擦掉', () => ink.drop(ink.mine()))] : []), btn('画好了', () => this.draws(null), 'main'));
     }
     if (!free.has('pens')) free.at.pens = { x: .5, y: .975, w: 660, h: 46 }; if (p.parentElement !== free.on.get('pens') || !p.isConnected) free.mount('pens', p);

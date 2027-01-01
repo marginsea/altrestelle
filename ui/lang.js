@@ -1,10 +1,11 @@
 // 中英文切换：界面照旧生成中文，画出来之前换成英文。书、卡片、批注、对话这些用户自己的字一概不碰
 import LINES from './en.js';
+import { mac, inKeys } from './os.js';
 const HAN = /[\u3400-\u9fff]/, MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 // 正文和用户写的字住在这些地方
 const KEEP = '[contenteditable]:not([contenteditable=false]), .face, .cover, .jworld .jt, .wx, .mread, .clip, .cgsay, .graphite, .ink, blockquote, q, p.q, .textLayer, foliate-view, foliate-paginator, [data-own], script, style, math';
 const exact = new Map(), shapes = [];
-for (const l of LINES.split('\n')) {
+for (const l of LINES.split('\n').flatMap((l) => mac || !/[⌘⇧]|钥匙串/.test(l) ? [l] : [l, inKeys(l)])) {
   const i = l.indexOf('=', 1); if (i < 1) continue; const zh = l.slice(0, i), en = l.slice(i + 1);
   if (!/\{\d\}/.test(zh)) { exact.set(zh, en); continue; }
   const plain = zh.replace(/\{\d\}/g, ''), han = (plain.match(/[\u3400-\u9fff]/g) ?? []).length, ids = [];

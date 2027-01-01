@@ -1,8 +1,9 @@
 // 拿出去的那个窗口：只有一份 PDF。画什么由主窗口说了算，停在哪、摘了哪句，说给主窗口去记
 import { PdfReader, desk } from './read-pdf.js';
 import { speak } from './lang.js';
+import './os.js';
 const $ = (s) => document.querySelector(s), make = (tag, props = {}) => Object.assign(document.createElement(tag), props), say = (kind, m) => window.api.outSay({ kind, ...m }).catch((e) => console.error(e));
-desk.want = () => true; document.documentElement.classList.toggle('mac', /Mac/.test(navigator.platform));
+desk.want = () => true; 
 let v = null, r = null, sel = null, toastT = 0, told = new Set();
 
 function toast(t) { const e = $('#toast'); clearTimeout(toastT); e.hidden = true; void e.offsetWidth; e.textContent = t; e.hidden = false; toastT = setTimeout(() => { e.hidden = true; }, 2400); }

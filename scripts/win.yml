@@ -1,0 +1,9 @@
+# Windows 安装包：npx electron-builder --win nsis --x64 --config scripts/win.yml
+appId: local.reader.app
+productName: 阅读器
+directories: { output: dist }
+files: ["src/**", "ui/**", "vendor/**", "package.json", "!**/node_modules/**"]
+npmRebuild: false
+electronLanguages: [zh-CN, en-US]
+win: { icon: ui/tray.ico, executableName: Reader }
+nsis: { oneClick: true, perMachine: false, shortcutName: 阅读器, installerLanguages: [zh_CN], language: "2052", artifactName: Reader-Windows.exe, deleteAppDataOnUninstall: false }
