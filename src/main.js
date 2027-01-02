@@ -424,7 +424,11 @@ async function shoot(id) {
     const h = await w.webContents.executeJavaScript('window.ready');
     w.setContentSize(h.w ?? 1080, Math.floor(h.h ?? h));
     await w.webContents.executeJavaScript('new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 250))');
-    return (await w.webContents.capturePage()).toPNG();
+    for (let i = 0; ; i++) { // 大图偶尔截不出来（UnknownVizError），等一下再截
+      const p = await w.webContents.capturePage().catch((e) => { if (i > 3) throw e; });
+      if (p && !p.isEmpty()) return p.toPNG(); if (i > 3) throw new Error('图没有截出来');
+      w.webContents.invalidate(); await new Promise((r) => setTimeout(r, 200 * (i + 1)));
+    }
   } finally { w.destroy(); }
 }
 

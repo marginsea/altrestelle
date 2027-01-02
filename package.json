@@ -1,7 +1,7 @@
 {
   "name": "reader",
   "productName": "阅读器",
-  "version": "0.39.0",
+  "version": "0.40.0",
   "private": true,
   "main": "src/main.js",
   "scripts": {
