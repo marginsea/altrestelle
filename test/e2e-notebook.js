@@ -20,7 +20,7 @@ app.whenReady().then(async () => {
     w = BrowserWindow.getAllWindows()[0]; w.setContentSize(1240, 800); w.webContents.on('console-message', (e) => { if (e.level === 'error') errors.push(e.message); }); await until('window.app?.ready', '好了');
     const b = makeBooks(dir); await js(`await window.app.addBooks(await window.api.add(${JSON.stringify([b.epub, b.pdf].filter(Boolean))}));window.A=[...S.books.values()].find(b=>b.title==='野草').id;await window.api.patchBook(A,{memo:'从前随手记的一行'});S.books.get(A).memo='从前随手记的一行';await window.app.openBook(A)`); await z(900);
     console.log('划线和想法');
-    await pick('生命的泥委弃在地面上'); ok(await js(`return $$('#pop button').map(b=>b.textContent).join()`) === '划线,写想法,拷贝,讲讲,更多', '选中后先是划线和写想法'); await snap('n1-选中');
+    await pick('生命的泥委弃在地面上'); ok(await js(`return $$('#pop button').map(b=>b.textContent).join()`) === '划线,一句,写想法,拷贝,讲讲,更多', '选中后先是划线、换笔和写想法'); await snap('n1-选中');
     await click('划线', '#pop'); await until('S.ex.size===1', '划了'); await z(600);
     await pick('过去的生命已经死亡'); await click('写想法', '#pop'); await until(`!$('#note').hidden&&document.activeElement.matches('.think')`, '写想法'); await type('先说死亡，再说存活'); await snap('n2-写想法');
     ok(await js(`const n=R('#note'),p=R('#page');return n.width<=400&&n.x>=p.x-20&&n.right<=innerWidth`), '就在书页上写'); await key('Enter'); await until(`[...S.ex.values()].some(x=>x.note==='先说死亡，再说存活')&&$('#note').hidden`, '回车存下'); ok(true, '回车存下');

@@ -10,7 +10,7 @@ import { hueOf, stroke } from './pens.js';
 import { logPage, dayName, withWhom, countOf } from './club-log.js';
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(Boolean)); return e; };
 // 和书上是同一支笔画的，字排到哪就画到哪，窗口宽窄变了跟着重画
-const DRAWN = new ResizeObserver((l) => l.forEach(({ target: q }) => { const o = q.getBoundingClientRect(), z = q.offsetWidth / o.width || 1, svg = q.querySelector('svg'); if (!o.width) return; svg.replaceChildren(stroke([...q.firstChild.getClientRects()].map((r) => ({ left: (r.left - o.left) * z, right: (r.right - o.left) * z, top: (r.top - o.top) * z, bottom: (r.bottom - o.top) * z, width: r.width * z, height: r.height * z })), { pen: q.dataset.pen, ink: 'currentColor', id: q.dataset.of })); }));
+const DRAWN = new ResizeObserver((l) => l.forEach(({ target: q }) => { const o = q.getBoundingClientRect(), z = q.offsetWidth / o.width || 1, svg = q.querySelector('svg'); if (!o.width) return; svg.replaceChildren(stroke([...q.firstChild.getClientRects()].map((r) => ({ left: (r.left - o.left) * z, right: (r.right - o.left) * z, top: (r.top - o.top) * z, bottom: (r.bottom - o.top) * z, width: r.width * z, height: r.height * z })), { pen: q.dataset.pen, ink: 'currentColor', id: q.dataset.of, say: q.firstChild.textContent.replace(/\s/g, '') })); }));
 const penned = (q, id) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('aria-hidden', 'true'); q.dataset.of = id; q.append(s); DRAWN.observe(q); };
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
 export const dayOf = (t) => new Date(t + 288e5).toISOString().slice(0, 10);
@@ -100,8 +100,9 @@ export class Tome {
       if (i < 2 && m.nodes?.length) { const box = make('div', { className: 'peek', inert: true }, make('div')); e.append(box); peeks.push([box.firstChild, Kind, m]); } e.append(label); things.append(e);
     });
     for (const x of essays) things.append(make('button', { className: 'thing paper', onclick: () => this.h.essay(b, x) }, make('div', { className: 'tpaper' }, make('strong', { textContent: this.h.titles.essay(x) }), make('p', { textContent: x.title ? x.brief : '' })), make('span', {}, make('b', { textContent: '文章' }), x.n ? `${x.n} 字` : '')));
+    for (const x of this.h.duels(this.id)) { const t = make('strong', { textContent: this.h.titles.duel(x) }); t.dataset.own = ''; things.append(make('button', { className: 'thing paper', onclick: () => this.h.duel(x) }, make('div', { className: 'tpaper' }, t), make('span', {}, make('b', { textContent: '对勘' })))); }
     const fresh = kinds.filter(([k]) => !maps.some((m) => (m.what === 'board' ? 'board' : 'map') === k)).map(([k, name]) => make('button', { textContent: '新' + name, onclick: () => this.h[k](b) }));
-    things.append(make('div', { className: 'fresh' }, ...fresh, make('button', { textContent: '新文章', onclick: () => this.h.essay(b) })));
+    things.append(make('div', { className: 'fresh' }, ...fresh, make('button', { textContent: '新文章', onclick: () => this.h.essay(b) }), make('button', { textContent: '新对勘', onclick: () => this.h.duel() })));
     const memo = make('button', { className: 'tnote', textContent: this.h.noted(b) || '打开', onclick: () => this.h.note(b) });
     const words = (b.glosses ?? []).filter((g) => g.t && g.quote);
     this.side.replaceChildren(make('section', {}, make('h2', { textContent: '笔记' }), memo), this.when, this.drawLogs(), this.h.douban?.(b) ?? '', things, words.length > 0 && make('section', { className: 'words3' }, make('h2', { textContent: '行间批注' }), ...words.map((g) => make('button', { onclick: () => this.h.word(b, g), title: '回到书里' }, make('b', { textContent: g.quote }), make('span', { textContent: g.t })))) || '');

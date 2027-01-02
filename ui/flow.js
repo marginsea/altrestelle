@@ -65,3 +65,9 @@ export function outline(m, ex = () => null) {
   if (extra.length) out.push('', '另外连着的：', '', ...extra.map((l) => `- ${said(by.get(l.a))} →${l.t ? `（${flat(l.t)}）` : ''} ${said(by.get(l.b))}`));
   return out.join('\n') + '\n';
 }
+// 几行字认层级：# 号、圆点、数字、缩进。认不出层级就给 null
+export function lines(t) {
+  const l = t.split('\n').filter((s) => s.trim()).slice(0, 400); if (l.length < 2) return null; let head = 0, marked = false;
+  const out = l.map((s) => { const h = /^\s*(#{1,6})\s+(.*)$/.exec(s); if (h) { marked = true; head = h[1].length; return [head, h[2].trim().slice(0, 2000)]; } const [, pad, sign, body] = /^(\s*)((?:[-*+•·]|\d{1,3}[.、)])\s*)?(.*)$/.exec(s), w = [...pad].reduce((n, c) => n + (c === '\t' || c === '\u3000' ? 2 : 1), 0); if (sign || w) marked = true; return [10 + head + w, body.trim().slice(0, 2000)]; }).filter((x) => x[1]);
+  return marked && out.length > 1 ? out : null;
+}

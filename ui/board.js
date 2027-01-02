@@ -1,5 +1,6 @@
 // 画布。节点有种类，左边进、右边出，线上真的传东西：前面一改，后面跟着变。
 // 自由：摆在哪就在哪；流程：从左到右自动排。拖、看、撤销、存沿用导图那一套
+import { WEB, parse, spread, sides } from './web.js';
 import { MapCanvas, WORDS, TONES, make, uid } from './map.js';
 import { place, outline } from './flow.js';
 import { KINDS, WAYS, READY, kOf, pickOf, feed, reaches, blocks, article, material, mark, ready, moveLit, flipLit, tidyLit, cutLit } from './wire.js';
@@ -16,7 +17,7 @@ export class Board extends MapCanvas {
   // ---- 哪一张 ----
   begin(bookId) { this.close(); this.bookId = bookId; const m = this.h.maps().filter((m) => m.bookId === bookId).sort((a, b) => b.updated - a.updated)[0]; m ? this.open(m) : this.empty(); }
   empty() { this.close(); this.none.hidden = false; this.none.replaceChildren(this._choices()); this.drawBar(); this.drawStrip(); }
-  _choices() { const b = (t, sub, f, pic) => make('button', { onclick: f }, pic, make('b', { textContent: t })); return make('div', { className: 'ready' }, b('空白画布', '想到哪摆到哪', () => this.create(), make('span', { className: 'thumb' }, ...[['ex', 24, 20, 38, 30], ['note', 86, 40, 44, 20], ['note', 48, 68, 40, 18]].map(([c, x, y, w, h]) => { const i = make('i', { className: c }); i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; return i; }))), ...READY.map(([t, sub, kind = 'flow']) => b(t, sub, () => this.create(kind, t), thumb(t)))); }
+  _choices() { const b = (t, sub, f, pic) => make('button', { onclick: f }, pic, make('b', { textContent: t })); return make('div', { className: 'ready' }, b('空白画布', '想到哪摆到哪', () => this.create(), make('span', { className: 'thumb' }, ...[['ex', 24, 20, 38, 30], ['note', 86, 40, 44, 20], ['note', 48, 68, 40, 18]].map(([c, x, y, w, h]) => { const i = make('i', { className: c }); i.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; return i; }))), ...READY.map(([t, sub, kind = 'flow']) => b(t, sub, () => this.create(kind, t), thumb(t))), ...(this.h.web ? [b('关系图', '', (e) => this.webMenu(e.currentTarget), thumb('关系图'))] : [])); }
   create(kind = 'free', name = '') { const r = name ? ready(name, this.h.all(this.bookId), uid) : { nodes: [], links: [] }; this.open({ id: uid(), what: 'board', bookId: this.bookId, name, kind, dir: 'r', auto: false, slim: false, seen: [], ...r }); this.save(); }
   close() { if (this.page) this.page.hidden = true; if (this.none) this.none.hidden = true; if (this.list) this.list.hidden = true; super.close(); this.ports.clear(); this.frames?.clear(); this.held = this.gd = null; CSS.highlights?.delete('lit'); }
   sync() { if (this.wait) return; this.wait = requestAnimationFrame(() => { this.wait = 0; if (this.m) { this.draw(); this.drawStrip(); } }); }
@@ -96,6 +97,27 @@ export class Board extends MapCanvas {
   }
   link(a, b) { return this.tie(a, b); }
   _port(n, p) { const at = this.ports.get(n.id) ?? [], y = p.y - this._box(n.id).y; return at.length > 1 ? y > (at[1] - 16) ? 1 : 0 : undefined; }
+  _paste(t) { const n = this.add({ k: 'note', t: t.trim().slice(0, 4000) }); this.pick([n.id]); }
+  get _slots() { return false; }
+  // 点一下边上的圆点：旁边长出一张接好的便笺，直接写
+  _plus(n) { const s = this.m.kind === 'free' ? this.side || 'r' : 'r', b = this._box(n.id), [x, y] = edge(b, s, 60); this.put('note', { x, y: s === 'r' ? y + 12 : y, side: s, clear: true }, [n.id]); }
+  // 拖着对齐：靠近别人的边和中线就吸过去，按住 ⌥ 不吸
+  _snap(was, set, dx, dy, off) {
+    this.lay ??= ['x', 'y'].map((c) => make('i', { className: 'guide ' + c, hidden: true })); if (!this.lay[0].isConnected) this.world.append(...this.lay); const [gx, gy] = this.lay; gx.hidden = gy.hidden = true; if (!set || this.m.kind !== 'free') return [dx, dy]; if (off) return [dx, dy];
+    const bs = [...set].filter((i) => was.has(i)).map((i) => ({ ...was.get(i), ...this.size.get(i) })); if (!bs.length) return [dx, dy]; const x = Math.min(...bs.map((b) => b.x)) + dx, y = Math.min(...bs.map((b) => b.y)) + dy, r = Math.max(...bs.map((b) => b.x + b.w)) + dx, d = Math.max(...bs.map((b) => b.y + b.h)) + dy, near = 7 / this.view.z; let bx, by;
+    for (const o of this.see) { if (set.has(o.id)) continue; const b = this._box(o.id); if (Math.abs(b.cx - (x + r) / 2) > 1400 || Math.abs(b.cy - (y + d) / 2) > 1400) continue; for (const [a, q] of [[x, b.x], [r, b.x + b.w], [(x + r) / 2, b.cx]]) { const v = q - a; if (Math.abs(v) < near && (!bx || Math.abs(v) < Math.abs(bx.v))) bx = { v, q, b }; } for (const [a, q] of [[y, b.y], [d, b.y + b.h], [(y + d) / 2, b.cy]]) { const v = q - a; if (Math.abs(v) < near && (!by || Math.abs(v) < Math.abs(by.v))) by = { v, q, b }; } }
+    const X = x + (bx?.v ?? 0), Y = y + (by?.v ?? 0), w = 1 / this.view.z; if (bx) { const t = Math.min(Y, bx.b.y); gx.hidden = false; gx.style.cssText = `left:${bx.q - w / 2}px;top:${t}px;width:${w}px;height:${Math.max(Y + d - y, bx.b.y + bx.b.h) - t}px`; } if (by) { const t = Math.min(X, by.b.x); gy.hidden = false; gy.style.cssText = `top:${by.q - w / 2}px;left:${t}px;height:${w}px;width:${Math.max(X + r - x, by.b.x + by.b.w) - t}px`; }
+    return [dx + (bx?.v ?? 0), dy + (by?.v ?? 0)];
+  }
+  // 照样再来一份，连同它们之间的线
+  twin() { const ids = [...this.sel].filter((i) => this._node(i)), to = new Map(ids.map((i) => [i, uid()])); if (!ids.length) return; for (const i of ids) { const { ex, ...n } = structuredClone(this._node(i)); this.m.nodes.push({ ...n, ...(ex && { ex }), id: to.get(i), ...(n.x != null && { x: n.x + 28, y: n.y + 28 }) }); } for (const l of this.m.links.filter((l) => to.has(l.a) && to.has(l.b))) this.m.links.push({ ...l, id: uid(), a: to.get(l.a), b: to.get(l.b) }); this.commit(); this.pick([...to.values()]); }
+  _around(n, l, p) {
+    const at = { x: p.x, y: p.y }, rest = ['pile', ...TAKES].map((k) => [KINDS[k].name, () => this.put(k, at, [])]);
+    if (l) return this._tieActs(l); if (!n) return [['写便笺', () => this.put('note', at, [])], ['放卡片', () => this.tray()], null, ...rest, null, ...(this.past.length ? [['撤销', () => this.undo()]] : []), ...(this.m.kind === 'free' && this.m.nodes.length > 1 ? [['理一理', () => this.tidy()]] : []), ['看全', () => this.fit(true)]];
+    const k = kOf(n), many = this.sel.size > 1, gives = [...this.sel].some((i) => !KINDS[kOf(this._node(i))].end);
+    return [...(many ? [] : k === 'ex' && n.ex ? [['写批注', () => this.edit(n)], ['回到书里', () => this.h.jump(n)], ['换一张', () => this.choose(n)]] : [[k === 'ex' ? '挑一张' : '改字', () => this.edit(n)]]), ...(gives ? [null, ...['note', ...TAKES].map((x) => [`接到${KINDS[x].name}`, () => this.put(x)])] : []), null, ...(many && this.m.kind === 'free' ? [['圈成一组', () => this.circle()]] : []), ['再来一份', () => this.twin()], ...this._sizes(), null, ['去掉', () => this.remove()]];
+  }
+  tidy() { for (const [i, p] of place(this.see, this.ties, this.size, 'r', 90)) Object.assign(this._node(i), p); this.commit(); this.fit(); }
   _with(i) { return [i]; }
   _onto(p, set) { if (this.gd) return null; this.dp = p; const t = this._hit(p, set); return t && TAKES.includes(kOf(t)) && [...set].some((i) => !KINDS[kOf(this._node(i))].end) ? t : null; }
   _into(to) { const i = this._port(to, this.dp); for (const s of [...this.sel]) this.tie(s, to.id, i); this.commit(); }
@@ -114,7 +136,7 @@ export class Board extends MapCanvas {
     const n = { id: uid(), k, t: '', ...(k === 'ask' && { way: '串起来' }), ...(k === 'pile' && { from: '' }) }; this.m.nodes.push(n); for (const i of ups) { const l = this.tie(i, n.id); if (at?.side) this._sides(l, at.side, k === 'note' ? BACK[at.side] : 'l'); } if (to) this.tie(n.id, to);
     if (this.m.kind === 'free') {
       this.draw(true); const s = this.size.get(n.id), r = ups.map((i) => this._box(i)), v = this.view, W = this.stage.clientWidth, H = this.stage.clientHeight; delete n.x; delete n.y;
-      const p = at?.side ? { r: { x: at.x + 6, y: at.y - 40 }, l: { x: at.x - s.w - 6, y: at.y - s.h / 2 }, b: { x: at.x - s.w / 2, y: at.y + 6 }, t: { x: at.x - s.w / 2, y: at.y - s.h - 6 } }[at.side] : at ?? (r.length ? { x: Math.max(...r.map((b) => b.x + b.w)) + 90, y: r.reduce((t, b) => t + b.cy, 0) / r.length - s.h / 2 } : to ? { x: this._box(to).x - s.w - 90, y: this._box(to).y } : { x: (W / 2 - v.x) / v.z - s.w / 2, y: (H / 2 - v.y) / v.z - s.h / 2 }); n.x = Math.round(p.x); n.y = Math.round(p.y); if (!at) this._clear(n);
+      const p = at?.side ? { r: { x: at.x + 6, y: at.y - 40 }, l: { x: at.x - s.w - 6, y: at.y - s.h / 2 }, b: { x: at.x - s.w / 2, y: at.y + 6 }, t: { x: at.x - s.w / 2, y: at.y - s.h - 6 } }[at.side] : at ?? (r.length ? { x: Math.max(...r.map((b) => b.x + b.w)) + 90, y: r.reduce((t, b) => t + b.cy, 0) / r.length - s.h / 2 } : to ? { x: this._box(to).x - s.w - 90, y: this._box(to).y } : { x: (W / 2 - v.x) / v.z - s.w / 2, y: (H / 2 - v.y) / v.z - s.h / 2 }); n.x = Math.round(p.x); n.y = Math.round(p.y); if (!at || at.clear) this._clear(n);
     }
     this.born = k === 'note' ? n.id : null; this.commit(); this.pick([n.id]); this.show(n.id); if (k === 'ex') this.choose(n); else if (k === 'note' || k === 'arg' || k === 'vs') this.edit(n); return n;
   }
@@ -136,7 +158,7 @@ export class Board extends MapCanvas {
   finish() { const n = this.editing, h = n && this.els.get(n.id)?._h; if (h?.isContentEditable) { h.onblur = h.oninput = this.els.get(n.id)._w.onblur = null; n.h = one(h.innerText).slice(0, 300) || undefined; h.contentEditable = 'false'; const t = this.els.get(n.id)._w.innerText.replace(/\s+$/, ''); if (n.hl) n.hl = moveLit(n.hl, n.t ?? '', t); } super.finish(); this.born = null; }
   // 选中几个字标亮；再标一次熄掉
   light() { const n = this.editing, w = n && this.els.get(n.id)?._w, s = getSelection(); if (!w) return; if (!s.rangeCount || s.isCollapsed || !w.contains(s.anchorNode) || !w.contains(s.focusNode)) return this.h.say('先选中几个字'); const r = s.getRangeAt(0), q = document.createRange(); q.selectNodeContents(w); q.setEnd(r.startContainer, r.startOffset); const a = q.toString().length; n.hl = flipLit(n.hl, a, a + r.toString().length, w.textContent.length); this.draw(true); this.save(); }
-  _key(e) { const n = this.editing, h = n && this.els.get(n.id)?._h; if (n && !e.isComposing && e.keyCode !== 229) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && kOf(n) === 'note') { e.preventDefault(); e.stopPropagation(); return this.light(); } if (h && e.target === h && (e.key === 'Enter' || e.key === 'ArrowDown')) { e.preventDefault(); e.stopPropagation(); const w = this.els.get(n.id)._w; w.focus({ preventScroll: true }); getSelection().selectAllChildren(w); return getSelection().collapseToEnd(); } } super._key(e); }
+  _key(e) { if (!this.editing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); e.stopPropagation(); return this.twin(); } const n = this.editing, h = n && this.els.get(n.id)?._h; if (n && !e.isComposing && e.keyCode !== 229) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e' && kOf(n) === 'note') { e.preventDefault(); e.stopPropagation(); return this.light(); } if (h && e.target === h && (e.key === 'Enter' || e.key === 'ArrowDown')) { e.preventDefault(); e.stopPropagation(); const w = this.els.get(n.id)._w; w.focus({ preventScroll: true }); getSelection().selectAllChildren(w); return getSelection().collapseToEnd(); } } super._key(e); }
 
   // ---- 圈成一组 ----
   _group(id) { return this.m.groups?.find((g) => g.ids.includes(id)); }
@@ -165,11 +187,26 @@ export class Board extends MapCanvas {
   remove() { if (this.line) return super.remove(); if (!this.sel.size) return; for (const i of this.sel) this.stopRun(i); this.m.nodes = this.m.nodes.filter((n) => !this.sel.has(n.id)); this.m.links = this.m.links.filter((l) => !this.sel.has(l.a) && !this.sel.has(l.b)); this.sel.clear(); this.commit(); this.stage.focus({ preventScroll: true }); }
 
   // ---- 挑卡片 ----
-  choose(n) {
-    const used = new Set(this.m.nodes.map((o) => o.ex).filter(Boolean)), mine = this.h.all(this.m.bookId), rest = this.h.every().filter((x) => x.bookId !== this.m.bookId), seek = make('input', { type: 'search', placeholder: '找一句话', ariaLabel: '找一句话' }), box = make('div', { className: 'rows' });
-    const row = (x) => { const b = make('button', { onclick: () => { this.list.hidden = true; const o = this._node(n.id); if (!o) return; o.ex = x.id; this.commit(); this.pick([o.id]); this.show(o.id); this.stage.focus({ preventScroll: true }); } }, one(x.quote).slice(0, 70), make('small', { textContent: ' ' + [x.bookId !== this.m.bookId && `《${x.title}》`, x.chapter, used.has(x.id) && '已经在上面'].filter(Boolean).join(' ') })); if (used.has(x.id)) b.className = 'used'; return b; };
-    const draw = () => { const q = seek.value.trim(), hit = (x, t = '') => !q || (x.quote + (x.note || '') + t).includes(q), a = mine.filter((x) => hit(x)), b = rest.filter((x) => hit(x, x.title)).slice(0, 60); box.replaceChildren(...(a.length ? a.map(row) : [make('p', { textContent: q ? '这本书里没有' : '这本书还没有摘录' })]), ...(b.length ? [make('h4', { textContent: '别的书' }), ...b.map(row)] : [])); };
-    seek.oninput = draw; seek.onkeydown = (e) => { e.stopPropagation(); if (e.isComposing) return; if (e.key === 'Enter') box.querySelector('button')?.click(); if (e.key === 'Escape') { this.list.hidden = true; this.stage.focus({ preventScroll: true }); } }; draw(); this.list.replaceChildren(seek, box); this.list.hidden = false; seek.focus({ preventScroll: true });
+  choose(n) { this.cards((x) => { this.list.hidden = true; const o = this._node(n.id); if (!o) return; o.ex = x.id; this.commit(); this.pick([o.id]); this.show(o.id); this.stage.focus({ preventScroll: true }); }, true); }
+  tray() { this.cards((x) => this.addEx(x.id)); }
+  // 一次放很多张：排成几列，放在已有的东西右边
+  // ---- 关系图 ----
+  webMenu(at) { this.h.menu(at, [['理这一章', () => this.web('chapter')], ['理我的摘录', () => this.web('mine')]]); }
+  // 点了才问。理出来的单独一张画布，改、连、删都和自己画的一样
+  async web(from) {
+    if (this.webbing) return this.h.say('正在理，等一等'); const bookId = this.bookId; this.webbing = true; let r;
+    try { const got = await this.h.web(bookId, from, WEB); if (!got) return; r = parse(got.text); if (!r) return this.h.say('这次没理出来，再试一次'); r.name = got.name; } finally { this.webbing = false; }
+    if (this.bookId !== bookId) { this.h.say('换了书，没有摆出来'); return; }
+    this.finish(); this.flush(); this.none.hidden = true; const ids = r.nodes.map(uid), nodes = r.nodes.map((n, i) => ({ id: ids[i], k: 'note', h: n.n, t: n.d, x: 0, y: 0 })), links = r.links.map(([a, b, t]) => ({ id: uid(), a: ids[a], b: ids[b], ...(t && { t }) }));
+    this.open({ id: uid(), what: 'board', bookId, name: r.name, kind: 'free', dir: 'r', auto: false, slim: false, seen: [], nodes, links }); this.draw(true);
+    const size = ids.map((i) => this.size.get(i)), at = spread(ids.length, r.links, size), mid = at.findIndex((p) => !p.x && !p.y);
+    nodes.forEach((n, i) => { n.x = at[i].x - Math.round(size[i].w / 2); n.y = at[i].y - Math.round(size[i].h / 2); }); if (mid >= 0) nodes[mid].tone = 'dark'; links.forEach((l, i) => { const [a, b] = r.links[i]; [l.sa, l.sb] = sides(at[a], at[b], size[a], size[b]); });
+    this.commit(); this.fit();
+  }
+  addAll(ids) {
+    const b = this.m.nodes.length ? this.bounds() : null, was = new Set(this.m.nodes.map((n) => n.id)), fresh = ids.filter((i) => !this.nodeOf(i)).map((ex) => ({ id: uid(), k: 'ex', t: '', ex, x: 0, y: 0 })); this.m.nodes.push(...fresh);
+    if (this.m.kind === 'free') { this.draw(true); const cols = Math.min(4, Math.ceil(Math.sqrt(fresh.length))), y = Array(cols).fill(b?.y ?? 0), x0 = b ? b.x + b.w + 80 : 0; for (const n of fresh) { const c = y.indexOf(Math.min(...y)), z = this.size.get(n.id); n.x = Math.round(x0 + c * 276); n.y = Math.round(y[c]); y[c] += z.h + 24; } }
+    this.commit(); this.pick(fresh.map((n) => n.id).filter((i) => !was.has(i))); this.fit();
   }
 
   // ---- 讲一讲 ----
@@ -195,8 +232,8 @@ export class Board extends MapCanvas {
   // ---- 按钮 ----
   _acts(b) {
     const m = this.m, as = (k) => () => { if (m.kind === k) return; if (k === 'free') for (const n of m.nodes) if (n.x == null) { const p = this.at.get(n.id); if (p) { n.x = p.x; n.y = p.y; } } m.kind = k; this.commit(); this.fit(); };
-    const cards = m.nodes.some((n) => n.ex) ? [[m.slim ? '全用卡片' : '全用短条', () => { m.slim = !m.slim; for (const n of m.nodes) delete n.slim; this.commit(); this.fit(); }]] : [], tidy = m.kind === 'free' && m.nodes.length > 1 ? [['理一理', () => { for (const [i, p] of place(this.see, this.ties, this.size, 'r', 90)) Object.assign(this._node(i), p); this.commit(); this.fit(); }]] : [];
-    return { ways: [], acts: [['自由摆', as('free'), m.kind === 'free'], ['自动排成流程', as('flow'), m.kind === 'flow'], null, ...tidy, ...cards] };
+    const cards = m.nodes.some((n) => n.ex) ? [[m.slim ? '全用卡片' : '全用短条', () => { m.slim = !m.slim; for (const n of m.nodes) delete n.slim; this.commit(); this.fit(); }]] : [], tidy = m.kind === 'free' && m.nodes.length > 1 ? [['理一理', () => this.tidy()]] : [];
+    return { ways: [], acts: [['自由摆', as('free'), m.kind === 'free'], ['自动排成流程', as('flow'), m.kind === 'flow'], null, ...tidy, ...cards, ...(this.h.web ? [['关系图：这一章', () => this.web('chapter')], ['关系图：我的摘录', () => this.web('mine')]] : [])] };
   }
   drawList() {
     const all = this.h.maps().sort((a, b) => b.updated - a.updated), row = (m) => { const b = make('button', { onclick: () => this.open(m) }, this.title(m) + ' ', make('small', { textContent: m.bookId !== this.bookId ? `《${this.h.book(m.bookId)?.title ?? '拿走的书'}》` : '' })); if (m.id === this.m?.id) b.className = 'now'; return b; };
@@ -206,7 +243,7 @@ export class Board extends MapCanvas {
     if (!this.strip) return; const m = this.m; if (!m || this.line || this.editing && (kOf(this.editing) !== 'note' || this.editing.g)) return super.drawStrip();
     const b = (t, f, on) => { const e = make('button', { textContent: t, onclick: () => { f(e); if (!this.editing && this.list.hidden && this.page.hidden && !this.world.querySelector('.tagin')) this.stage.focus({ preventScroll: true }); } }); e.onpointerdown = (d) => d.preventDefault(); if (on != null) e.setAttribute('aria-pressed', on); return e; }, list = [...this.sel].map((i) => this._node(i)).filter(Boolean), n = this.one;
     if (this.editing) { const w = this.editing; return this.strip.replaceChildren(b('标题', () => this.els.get(w.id)._h.focus({ preventScroll: true })), b('标亮', () => this.light())); }
-    if (!list.length) return this.strip.replaceChildren(...Object.entries(KINDS).map(([k, { name }]) => b(name, () => this.put(k))));
+    if (!list.length) return this.strip.replaceChildren(b('便笺', () => this.put('note')), b('卡片', () => this.tray()), b('别的', (e) => this.h.menu(e, ['pile', ...TAKES].map((k) => [KINDS[k].name, () => this.put(k)]))));
     const k = n && kOf(n), takes = n && TAKES.includes(k), gives = list.some((o) => !KINDS[kOf(o)].end), more = b('接上', (e) => this.h.menu(e, [...(takes ? ['ex', 'pile'].map((x) => [`放进${KINDS[x].name}`, () => this.put(x)]) : []), ...(gives ? ['note', ...TAKES].map((x) => [`接到${KINDS[x].name}`, () => this.put(x)]) : [])]));
     const ring = m.kind === 'free' && list.length && m.groups?.find((g) => g.ids.length === list.length && g.ids.every((i) => this.sel.has(i))), dots = (now, set) => Object.entries(TONES).map(([c, t]) => { const e = b('', () => { set(c || undefined); this.commit(); }, now === c); e.className = 'dot ' + c; e.title = e.ariaLabel = t; return e; });
     if (ring && list.length > 1) return this.strip.replaceChildren(make('span', { textContent: ring.name || '这一组' }), b('改名', () => this.callGroup(ring)), more, ...dots(ring.tone ?? '', (c) => { ring.tone = c; }), b('散开', () => { m.groups = m.groups.filter((g) => g !== ring); this.commit(); }), b('去掉', () => this.remove()));

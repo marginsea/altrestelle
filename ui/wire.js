@@ -76,5 +76,7 @@ export function ready(name, xs, uid) {
   if (name === '读完写一篇') { const chs = [...new Set(xs.map((x) => x.chapter).filter(Boolean))].slice(0, 12), ns = (chs.length ? chs.map((c) => 'ch:' + c) : ['']).map((from) => { const p = add({ k: 'pile', from }), n = add({ k: 'note' }); tie(p, n); return n; }), o = add({ k: 'out' }); for (const n of ns) tie(n, o); }
   if (name === '问过再写') { const p = add({ k: 'pile', from: '' }), a = add({ k: 'ask', way: '串起来' }), n = add({ k: 'note' }), o = add({ k: 'out' }); tie(p, a); tie(a, n); tie(n, o); }
   if (name === '一张概念图') { const c = add({ k: 'note', tone: 'dark', x: 0, y: 0 }); for (const [x, y, sa, sb] of [[250, 0, , ,], [0, 170, 'b', 't'], [-250, 0, 'l', 'r'], [0, -170, 't', 'b']]) { const n = add({ k: 'note', x, y }); tie(c, n); Object.assign(links.at(-1), sa && { sa, sb }); } }
+  // 只给关系图的小图用
+  if (name === '关系图') { const c = add({ k: 'note', tone: 'dark', x: 0, y: 0 }), l = [[190, -120], [260, 70], [-20, 190], [-250, 90], [-200, -130]].map(([x, y]) => add({ k: 'note', x, y })); for (const n of [l[0], l[1], l[3], l[4]]) tie(c, n); tie(l[1], l[2]); tie(l[2], l[3]); for (const k of links) k.sa = 'r'; }
   return { nodes, links };
 }

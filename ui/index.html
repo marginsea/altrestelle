@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>阅读器</title>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="posters.css"><link rel="stylesheet" href="/vendor/foliate-js/vendor/pdfjs/text_layer_builder.css"><link rel="stylesheet" href="cat.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="dawn.css"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="map.css"><link rel="stylesheet" href="board.css"><link rel="stylesheet" href="essay.css"><link rel="stylesheet" href="wechat.css"><link rel="stylesheet" href="tome.css"><link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="words.css"><link rel="stylesheet" href="douban.css"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="stack.css"></head>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="posters.css"><link rel="stylesheet" href="/vendor/foliate-js/vendor/pdfjs/text_layer_builder.css"><link rel="stylesheet" href="cat.css"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="dawn.css"><link rel="stylesheet" href="deck.css"><link rel="stylesheet" href="map.css"><link rel="stylesheet" href="board.css"><link rel="stylesheet" href="essay.css"><link rel="stylesheet" href="duel.css"><link rel="stylesheet" href="wechat.css"><link rel="stylesheet" href="tome.css"><link rel="stylesheet" href="paper.css"><link rel="stylesheet" href="words.css"><link rel="stylesheet" href="douban.css"><link rel="stylesheet" href="club.css"><link rel="stylesheet" href="stack.css"></head>
 <body data-at="shelf">
 <div id="dawn" aria-hidden="true"></div>
 <main id="shelf" class="screen"><section id="lead"></section><section id="right">
   <nav class="top"><h1 id="shelfName">书架</h1><input id="seek" type="search" placeholder="找书" aria-label="找书"><button data-do="clubGo" id="clubBtn" hidden></button><button data-do="friends" id="frBtn" hidden></button><button data-do="cards">卡片</button><button data-do="essays">文章</button><button data-do="add" id="addBtn">加书</button><button data-do="more" id="moreBtn">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav>
   <section id="piles" aria-label="几摊 PDF" hidden></section>
-  <div id="cols"><section id="mine" aria-label="我的书"><header class="colhead"><h2>我的书</h2><button data-do="wrLink" id="wrLink" hidden>连上微信读书</button></header><div class="sift"><span id="ownStates" class="states"></span></div><div id="own" class="books"></div></section><div id="split" role="separator" aria-orientation="vertical" title="拖动改宽窄，双击还原"></div>
+  <div id="cols"><section id="mine" aria-label="我的书"><header class="colhead"><h2>我的书</h2><span class="gap"></span><select id="ownCate" aria-label="我的分类" hidden></select><button data-do="wrLink" id="wrLink" hidden>连上微信读书</button></header><div class="sift"><span id="ownStates" class="states"></span></div><div id="own" class="books"></div></section><div id="split" role="separator" aria-orientation="vertical" title="拖动改宽窄，双击还原"></div>
   <section id="stack" aria-label="微信读书" hidden><header class="colhead"><h2>微信读书</h2><span class="gap"></span><button data-do="gather" id="gatherBtn" hidden></button><select id="cate" aria-label="分类"></select></header><div id="sift" class="sift"><span id="states" class="states"></span></div><div id="covers" class="books"></div></section></div></section></main>
 
 <main id="read" class="screen" hidden>
@@ -25,6 +25,7 @@
 
 <main id="essays" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><input id="essaySeek" type="search" placeholder="找文章" aria-label="找文章"><span class="gap"></span><button data-do="essayRead">读入文字稿</button><button data-do="essayNew">新写一篇</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="essayList"></div></main>
 <main id="essay" class="screen" hidden></main>
+<main id="duel" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><input id="duelName" placeholder="没起名" aria-label="对勘的名字"><span class="gap"></span><button data-do="duelMore" id="duelMore">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="duelIn"></div></main>
 <main id="words" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><select aria-label="哪本书"></select><input id="wordSeek" type="search" placeholder="找一个词" aria-label="找一个词"><span class="gap"></span><button data-do="wordsOut">导出到 Anki</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div class="wtabs"></div><div id="wordList"></div></main>
 
 <main id="douban" class="screen" hidden><nav class="top"><button data-do="shelf">书架</button><input id="dbSeek" type="search" placeholder="找书" aria-label="在豆瓣书单里找"><span class="gap"></span><button data-do="dbMore" id="dbMore">更多</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div class="dbnow" role="status" hidden></div><div class="wtabs"></div><div id="dbList"></div></main>
@@ -42,7 +43,7 @@
 
 <main id="friends" class="screen" hidden><section id="frSide"><div class="art"></div><div class="in" id="frWho"></div></section><section id="frMain"><nav class="top"><button data-do="shelf">书架</button><span class="gap"></span><button data-do="hall">共读</button><button data-do="tongue" class="tongue" aria-label="中英文切换" title="中英文切换"></button></nav><div id="gifts"></div></section></main>
 
-<aside id="talk" hidden aria-label="讲解"></aside>
+<aside id="talk" hidden aria-label="讲解"></aside><aside id="talk2" class="talk" hidden aria-label="讲解"></aside><aside id="talk3" class="talk" hidden aria-label="讲解"></aside><aside id="talk4" class="talk" hidden aria-label="讲解"></aside>
 <div id="big" hidden role="dialog" aria-label="卡片"></div>
 <div id="poem" hidden role="dialog" aria-label="拼一首诗"></div>
 <div id="sign" hidden role="dialog" aria-label="扉页签名"></div>

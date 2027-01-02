@@ -53,10 +53,12 @@ export const glossOf = (s) => String(s ?? '').replace(/\*\*/g, '').replace(/\s+/
 export class Talk {
   // hooks: ask(请求, 流式回调) → {text, cut}；stop(id)；key(要换) → 有没有密钥；keep(subject, turns) → 卡片；copy(文字)；prompts()；closed()
   constructor(el, hooks) {
-    this.el = el; this.hooks = hooks; this.turns = [];
+    this.el = el; this.hooks = hooks; this.turns = []; for (const n of ['pointerdown', 'focusin']) el.addEventListener(n, () => hooks.front?.(this));
     el.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') hooks.pinned?.() ? document.activeElement?.blur() : this.close(); });
   }
   get open() { return !this.el.hidden; }
+  // 还没问过什么的，新的问题先用它
+  get blank() { return this.open && !this.turns.length && !this.s?.quote; }
 
   // subject: { x 已有的卡片, sel 刚选的字, book, quote, before, after, chapter }
   show(subject, quiet) {
@@ -81,7 +83,7 @@ export class Talk {
     this.err = null; turns.push(t); this.draw(); this.toEnd();
     let err = null;
     try {
-      const r = await this.hooks.ask({ id, deep, book: s.book.id, title: s.book.title, author: s.book.author, chapter: s.chapter, quote: s.quote, before: s.before, after: s.after, turns }, (text, thinking, steps) => {
+      const r = await this.hooks.ask({ id, deep, model: this.m, book: s.book.id, title: s.book.title, author: s.book.author, chapter: s.chapter, quote: s.quote, before: s.before, after: s.after, turns }, (text, thinking, steps) => {
         if (this.busy === id) { t.a = text; this.flow(text, thinking, steps); }
       });
       t.a = r.text; if (r.cut) t.cut = true; if (r.mind) t.mind = r.mind;
@@ -131,11 +133,12 @@ export class Talk {
     };
     // 要不要多带些资料，由用户勾。勾之前写明会发什么
     const extra = this.hooks.extra?.(s), tick = extra && make('input', { type: 'checkbox', checked: extra.on, onchange: () => extra.set(tick.checked) });
-    const foot = make('div', { className: 'foot' }), kind = this.hooks.model?.(); if (kind) { const b = btn(kind, () => this.hooks.models(b), 'engine'); b.disabled = !!busy; b.title = b.ariaLabel = `换模型，现在是 ${kind}`; foot.append(b); }
+    const foot = make('div', { className: 'foot' }), kind = this.hooks.model?.(this); if (kind) { const b = btn(kind, () => this.hooks.models(b, this), 'engine'); b.disabled = !!busy; b.title = b.ariaLabel = `换模型，现在是 ${kind}`; foot.append(b); }
     if (busy) foot.append(btn('停', () => this.hooks.stop(busy)));
     else if (turns.length) {
       if (s.x) foot.append(make('span', { textContent: '留在卡片里了' }));
       else if (s.sel) foot.append(btn('留下来', async () => { try { s.x = await this.hooks.keep(s, turns); } catch (e) { this.err = { msg: e.message, q: '', deep: false }; } if (this.s === s) this.draw(); }, 'strong'));
+      const grow = this.hooks.growName?.(); if (grow) foot.append(btn(grow, () => this.hooks.grow(this)));
       foot.append(btn('拷贝', () => this.hooks.copy(turns.map((t) => `${t.name || t.q}\n${bareOf(t.a)}`).join('\n\n'))));
     }
     foot.append(make('span', { className: 'gap' }), btn('收起', () => this.close()));

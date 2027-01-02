@@ -176,7 +176,8 @@ async function report(key, y, m) {
     return { id, title: b.title, author: b.author };
   })));
   const { mine, ...all } = weread.withLocal(r, store.data.time, store.data.books), theirs = done.filter(Boolean), more = mine.filter((x) => !theirs.some((t) => t.title === x.title));
-  return { ...all, finished: all.finished + more.length, done: [...more, ...theirs] };
+  const hours = Array(24).fill(0), pre = m ? ym + '-' : y + '-'; for (const [d, h] of Object.entries(store.data.hours ?? {})) if (d.startsWith(pre)) for (const [k, v] of Object.entries(h)) hours[k] += v;
+  return { ...all, hours, finished: all.finished + more.length, done: [...more, ...theirs] };
 }
 
 // ---- 给界面用的接口 ----
@@ -185,7 +186,7 @@ const kittyArt = () => { try { return fs.readdirSync(path.join(__dirname, '..', 
 const OWN_FONTS = (() => { try { return fs.readdirSync(path.join(__dirname, '../ui/fonts/own')); } catch { return []; } })(); // 自己取来的字体有哪几款
 const publicSettings = () => { const { wrKey: k, aiKey: a, ...s } = store.data.settings; const p = ai.where(s.aiUrl); return { ...s, fonts: OWN_FONTS, quiet: !!QUIET && !process.env.READER_DAWN, met: !!s.met || process.env.READER_DAWN === '1', kitty: kittyArt(), hasKey: !!k || !!held.wrKey, hasAi: !!a || !!held.aiKey || p.local, aiLoose: !!held.aiKey, aiName: p.name, aiDeep: p.deepseek }; };
 const api = {
-  state: () => ({ books: Object.values(store.data.books), excerpts: Object.values(store.data.excerpts), maps: Object.values(store.data.maps ?? {}), essays: Object.values(store.data.essays ?? {}), words: Object.values(store.data.words ?? {}), stacks: Object.values(store.data.stacks ?? {}), clubs: Object.values(store.data.clubs ?? {}), settings: publicSettings() }),
+  state: () => ({ books: Object.values(store.data.books), excerpts: Object.values(store.data.excerpts), maps: Object.values(store.data.maps ?? {}), essays: Object.values(store.data.essays ?? {}), duels: Object.values(store.data.duels ?? {}), words: Object.values(store.data.words ?? {}), stacks: Object.values(store.data.stacks ?? {}), clubs: Object.values(store.data.clubs ?? {}), settings: publicSettings() }),
   async pick(pdf) {
     const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [pdf ? { name: 'PDF', extensions: ['pdf'] } : { name: say('书'), extensions: Object.keys(KINDS) }] });
     return r.canceled ? [] : api.add(r.filePaths);
@@ -206,6 +207,7 @@ const api = {
   glassMark: (id, patch) => { glass.mark(store.data, id, patch ?? {}); store.touch(); },
   glassDrop: (id) => { glass.drop(store.data, id); store.touch(); },
   glassBook: (id, patch) => { const b = glass.book(store.data, id, patch ?? {}); store.touch(); if (b) tell('glass:book', { id, finished: !!b.finished, rest: !!b.rest, ended: b.ended }); },
+  glassShow: () => openGlass(),
   glassOpen(what, id) {
     heading = what ? { what, id: String(id) } : null; glassWin?.hide();
     if (!win) createWindow(); else { if (win.isMinimized()) win.restore(); if (!QUIET) { win.show(); win.focus(); app.focus({ steal: true }); } if (heading) tell('glass:go'); }
@@ -245,7 +247,7 @@ const api = {
   putMap: (m) => store.putMap(m), dropMap: (id) => store.dropMap(id), map: (id) => { const m = store.data.maps?.[id]; return m ? { ...m, all: Object.values(store.data.excerpts).filter((x) => x.bookId === m.bookId) } : null; },
   async saveMap(id, name) { if (!store.data.maps?.[id]) return null; const png = await shoot('map:' + id); return save(fileName(name) + '.png', 'png', () => png); },
   exportMap: (name, text) => save(fileName(name) + '.md', 'md', () => String(text)),
-  putEssay: (e) => store.putEssay(e), dropEssay: (id) => store.dropEssay(id), addPic: (b) => store.addPic(b),
+  putDuel: (d) => store.putDuel(d), dropDuel: (id) => store.dropDuel(id), putEssay: (e) => store.putEssay(e), dropEssay: (id) => store.dropEssay(id), addPic: (b) => store.addPic(b),
   essay: (id) => { const e = store.data.essays?.[id]; return e ? { ...e, ex: Object.fromEntries(e.cards.map((i) => [i, store.data.excerpts[i]]).filter((x) => x[1])) } : null; },
   // 图放在旁边同名的文件夹里，文字里写相对的路径
   async exportEssay(name, text, pics) {
@@ -292,7 +294,8 @@ const api = {
         try { req = { ...req, more: ai.bookMore(await keep('a' + b.id, () => weread.around(needKey(), b)), Object.values(store.data.excerpts).filter((x) => x.bookId === b.id).sort((x, y) => y.created - x.created)) }; }
         catch (e) { throw new Error(`没取到这本书的资料：${e.message}。去掉勾也能问`); }
       }
-      return await ai.ask({ key, url: st.aiUrl, model: st.aiModel }, req, (text, thinking, steps) => tell('ai', { id, text, thinking, steps }), c.signal);
+      const own = ai.where(st.aiUrl).deepseek && ['deepseek-flash', 'deepseek-v4-pro'].includes(req.model) ? req.model : st.aiModel; // 这个窗口自己挑的模型
+      return await ai.ask({ key, url: st.aiUrl, model: own }, req, (text, thinking, steps) => tell('ai', { id, text, thinking, steps }), c.signal);
     } finally { talks.delete(id); }
   },
   // 只在用户点了“讲讲刚复制的”时才读一次剪贴板

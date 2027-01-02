@@ -15,3 +15,5 @@
   zhuoshu   鸿雷拙书          © 林鸿雷，乐谱字体包
   foxi      演示佛系体        © keynoteart × QiuYePPT，乐谱字体包（部分简体字会写成繁体）
   jinghua   京華老宋体 v2.002 © TerryWang，npm @fontpkg/king-hwa-old-song 2.2.0
+
+旁边的 ../apos 是撇号收窄用的小份，只有英文字母，由 scripts/apos.py 从思源宋体（OFL，许可在 ../song/LICENSE）和这里的汇文、京華老宋、站酷小薇、佛系体裁出来

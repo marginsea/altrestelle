@@ -1,4 +1,5 @@
 // EPUB、MOBI、AZW3、FB2、TXT：排版交给 foliate-js，这里管样式、选字、画线和定位
+import { headCss, paraCss } from './themes.js';
 import { stroke } from './pens.js';
 import { makeBook } from '/vendor/foliate-js/view.js';
 import * as CFI from '/vendor/foliate-js/epubcfi.js';
@@ -57,7 +58,7 @@ export class BookReader {
     if (!this.fixed) {
       let any = fresh, laid = false; const set = (k, v) => { if (r.getAttribute(k) === v) return; any = true; if (k === 'flow' || k === 'max-inline-size') laid = true; r.setAttribute(k, v); };
       set('flow', s.flow === 'scroll' ? 'scrolled' : 'paginated');
-      set('margin', s.leaf ? '118px' : '64px'); set('gap', s.leaf ? '11%' : s.cols > 2 ? '5%' : '7%');
+      set('margin', s.leaf ? '118px' : s.frame ? '104px' : '64px'); set('gap', s.leaf || s.frame ? '11%' : s.cols > 2 ? '5%' : '7%');
       set('max-block-size', '1600px');
       set('max-column-count', String(s.cols ?? 2));
       set('max-inline-size', `${s.line1 ?? Math.round(s.size * s.width)}px`); // 放最后：只有它和 flow 会叫引擎重排
@@ -79,12 +80,12 @@ export class BookReader {
       right ? put(h, '◆' + (this.chapter || title), '') : put(h, title, (k > 1 ? author : this.chapter) ? '▶' + (k > 1 ? author : this.chapter) : ''); f.textContent = n ? first + i : '';
     });
   }
-  #css({ font, fontEn, en, paper, leaf }) {
+  #css({ font, fontEn, en, night, leaf, head, para }) {
     const face = font === 'book' ? null : stackOf(font, fontEn, en);
     return `@import url("${location.origin}/ui/fonts.css");
 @import url("${location.origin}/ui/cat.css");
 @namespace epub "http://www.idpf.org/2007/ops";
-html { color-scheme: ${paper === 'night' ? 'dark' : 'light'} !important; font-size: var(--size) !important; color: var(--ink) !important; background: none !important; text-autospace: normal; text-spacing-trim: trim-start; line-break: strict; hanging-punctuation: none; }
+html { color-scheme: ${night ? 'dark' : 'light'} !important; font-size: var(--size) !important; color: var(--ink) !important; background: none !important; text-autospace: normal; text-spacing-trim: trim-start; line-break: strict; hanging-punctuation: none; }
 body { background: none !important; color: inherit !important; ${face ? `font-family: ${face} !important;` : ''} }
 ${face ? `p, div, span, li, blockquote, dd, dt, td, h1, h2, h3, h4, h5, h6, a, em, strong, b, i { font-family: inherit !important; }` : ''}
 * { color: inherit !important; background-color: transparent !important; }
@@ -93,7 +94,8 @@ p, li, blockquote, dd { line-height: var(--lead) !important; text-align: justify
 h1, h2, h3, h4 { text-wrap: balance; line-height: 1.45; }
 img, svg { max-width: 100%; }
 p, li, blockquote, dd, td, h1, h2, h3, h4 { cursor: text; } a:any-link { cursor: var(--hand); }
-${leaf ? `h1, h2, h3 { text-align: center !important; font-weight: 400 !important; letter-spacing: .04em; } h1, h2 { font-size: 1.85em !important; margin: 1.1em 0 1.5em !important; } h3 { font-size: 1.3em !important; margin: 1.6em 0 1.2em !important; }` : ''}
+${leaf ? `h1, h2, h3 { text-align: center !important; font-weight: 400 !important; letter-spacing: .04em; } h1, h2 { font-size: 1.85em !important; margin: 1.1em 0 1.5em !important; } h3 { font-size: 1.3em !important; margin: 1.6em 0 1.2em !important; }` : headCss(head)}
+${paraCss(para)}
 a:any-link { text-decoration-color: currentColor; text-underline-offset: .3em; }
 a[epub|type~="noteref"] { text-decoration: none; }
 x-gloss { position: relative; padding-right: .02px; /* 老 MOBI 是怪异模式，全空的标记撑不开行 */ font-size: 0 !important; text-indent: 0; user-select: none; cursor: var(--hand); }
@@ -232,6 +234,14 @@ body.txt p { margin: 0; text-indent: 2em; }`;
     const c = this.view?.renderer.getContents()[0], r = this.seen; if (!c?.doc?.body || !r || !c.doc.body.contains(r.startContainer)) return null; const a = c.doc.createRange(); a.setStart(c.doc.body, 0); a.setEnd(r.startContainer, r.startOffset); const all = plain(a), now = plain(r);
     return { key: String(c.index), from: all.length, to: all.length + now.length, text: joinText(now), before: joinText(all.slice(-3200)), chapter: this.chapter, find: (q) => { const g = seek(c.doc, r, q); return g && { loc: { cfi: this.view.getCFI(c.index, g) }, quote: joinText(g.toString()) }; } };
   }
+  // 眼前这一章的全文
+  // 这几句各自所在的那一整段
+  async around(xs) {
+    const out = new Map(), docs = new Map(); for (const x of xs.slice(0, 300)) try {
+      const r = this.view.resolveCFI(x.loc.cfi); let d = docs.get(r.index); if (!d) { d = await this.view.book.sections[r.index].createDocument(); docs.set(r.index, d); } const g = r.anchor(d), e = (g.startContainer ?? g).parentElement ?? g, p = e.closest?.('p, li, blockquote, dd, h1, h2, h3, h4, div') ?? e, t = joinText(p.textContent).replace(/\n/g, ''); if (t.length <= 2400) out.set(x.id, t);
+    } catch { /* 这一句找不到原来的地方 */ } return out;
+  }
+  async section() { const d = this.view?.renderer.getContents()[0]?.doc; if (!d?.body) return null; const r = d.createRange(); r.selectNodeContents(d.body); return { text: joinText(plain(r)), chapter: this.chapter }; }
   // 阅读尺用：这一点上是哪一行，一栏从哪到哪
   columns() { const r = this.host.getBoundingClientRect(), k = this.settings?.flow === 'scroll' ? 1 : this.view?.renderer.heads?.length || 1, w = r.width / k; return Array.from({ length: k }, (_, i) => ({ left: r.left + i * w + w * .035, right: r.left + (i + 1) * w - w * .035 })); }
   lineAt(x, y) {
@@ -323,7 +333,7 @@ function around(range) {
   return { before: a.toString().slice(-120), after: b.toString().slice(0, 120) };
 }
 const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-const drawMark = (rects, { ex, vertical }) => stroke(rects, { pen: ex?.pen, ink: ex?.ink, id: ex?.id, lit: ex?.lit, noted: !!(ex?.note || ex?.theirs), vertical });
+const drawMark = (rects, { ex, vertical }) => stroke(rects, { pen: ex?.pen, ink: ex?.ink, id: ex?.id, say: (ex?.quote ?? '').replace(/\s/g, ''), lit: ex?.lit, noted: !!(ex?.note || ex?.theirs), vertical });
 function drawDots(rects) {
   const g = el('g', { stroke: 'currentColor', 'stroke-dasharray': '1.5 3', 'stroke-width': 1.5 });
   for (const r of rects) g.append(r.height > r.width * 1.6 ? el('line', { x1: r.right + 2, x2: r.right + 2, y1: r.top, y2: r.bottom }) : el('line', { x1: r.left, x2: r.right, y1: r.bottom + 1, y2: r.bottom + 1 }));

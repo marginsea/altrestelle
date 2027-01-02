@@ -20,13 +20,15 @@ const SCALE = {
 const sizeOf = (p, n) => (SCALE[p].find(([max]) => n <= max) ?? [0, p === 'big' ? 5 : 3.5])[1];
 const make = (tag, cls = '', ...kids) => { const e = document.createElement(tag); e.className = cls; e.append(...kids); return e; };
 // 短句按标点断行，不把一个小句拆开
-const quoteOf = (x, whole) => { const q = make('q'); q.append(...(!whole && weight(x.quote) <= 40 ? x.quote.split(/(?<=[，。；！？、：\n])/).map((t) => make('span', '', t)) : [x.quote])); return q; };
+// 竖排里英文的 ’ 会立起来变成 」，换成样子一样、跟着字母躺倒的那个
+export const standing = (t) => t.replace(/(?<=[A-Za-zÀ-ɏ])’(?=[A-Za-zÀ-ɏ])/g, 'ʼ');
+const quoteOf = (x, whole, up) => { const q = make('q'); q.append(...(!whole && weight(x.quote) <= 40 ? x.quote.split(/(?<=[，。；！？、：\n])/).map((t) => make('span', '', t)) : [up ? standing(x.quote) : x.quote])); return q; };
 
 export function face(x, as) {
   const p = as ?? plateOf(x), a = artFor(x), d = new Date(x.created || Date.now()), el = make('div', 'card ' + p), title = `《${x.title}》`;
   el.style.cssText = `--tint:${a.tint};--deep:${a.deep};--line:${a.line};--art:url(${a.url});--q:${sizeOf(p, weight(x.quote))}`;
   const art = make('div', 'art', make('i')), when = make('div', 'when', make('span', 'day', String(d.getDate())), make('span', 'mon', MONTHS[d.getMonth()] + ' ' + d.getFullYear()));
-  const from = make('div', 'from', [title, x.author].filter(Boolean).join(' ')), text = [x.theirs, x.note].filter(Boolean).join('\n'), note = text ? [make('div', 'note', text)] : [], q = quoteOf(x, ['vert', 'sky', 'index', 'plain', 'wall'].includes(p));
+  const from = make('div', 'from', [title, x.author].filter(Boolean).join(' ')), text = [x.theirs, x.note].filter(Boolean).join('\n'), note = text ? [make('div', 'note', text)] : [], q = quoteOf(x, ['vert', 'sky', 'index', 'plain', 'wall'].includes(p), p === 'vert' || p === 'sky');
   const body = make('div', 'body'), f = make('div', 'face'); el.append(f);
   if (p === 'both') { // 上面是原文，摘的那句画了线；下面是画，压着这一句和批注
     // 前后文各留一两句，断在标点上，卡片才不会太高

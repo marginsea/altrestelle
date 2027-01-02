@@ -93,4 +93,6 @@
 ## 欢迎页的雪山
 `dawn/peak.webp` 由 `scripts/peak.py` 从作者提供的一张雪山夜景图做成：去掉外框、月亮和星星，山脊以上全透；银河、星和冰川上的光是 `snow.js` 用粒子画的。
 
-`dawn/galaxy.webp` 由 `scripts/galaxy.py` 从 ESO/S. Brunier《The Milky Way panorama》（eso0932a，2009）裁出银心一段并提亮，CC BY 4.0：https://www.eso.org/public/images/eso0932a/ 署名要看得见，写在深色欢迎页右下角，别删。
+`dawn/galaxy.webp` 由 `scripts/galaxy.py` 从 ESO/S. Brunier《The Milky Way panorama》（eso0932a，2009）裁出银心一段并提亮，CC BY 4.0：https://www.eso.org/public/images/eso0932a/ 署名要看得见，写在深色欢迎页右下角，别删。 导图的星图也用这一张做底。
+
+`forms/` 是导图七种形式的小图，截自软件本身。

@@ -93,6 +93,7 @@ export class PdfReader {
 
   style(s) { const z = this.settings; this.settings = s; if ((z?.size !== s.size || !!z?.twin !== !!s.twin || (z?.pturn ?? 'scroll') !== (s.pturn ?? 'scroll')) && this.box) this.layout(); }
   layout(keep) {
+    if (!this.settings) return; // 还没给设置，等 start 那一次再排
     if (this.dead || !this.box.clientWidth) return;
     this.wide = this.box.clientWidth; const at = keep ?? this.#where(), two = this.two = !!this.settings.twin && !this.strips && !this.box.classList.contains('half') && this.wide > 760 && this.pages.length > 1, wide = Math.min(two ? (this.wide - 68) / 2 : this.wide - 48, 860), zoom = this.settings.size / 19; this.box.classList.toggle('twin', two); const flip = this.flip = !!this.settings.pturn && this.settings.pturn !== 'scroll' && !this.strips && !this.box.classList.contains('half'); this.tall = this.box.clientHeight; this.zoom = zoom; this.lid = Math.max(0, 52 - this.box.getBoundingClientRect().top); /* 顶栏盖住多少 */ this.goal = null; this.box.classList.toggle('flip', flip); // 双页：两页并着；窄了就还是一页
     for (const p of this.pages) { const room = p.crop && p.c !== 2 && p.c < 4 ? Math.min(wide, 600) : wide; p.scale = this.#fit(p, p.crop && !p.trim ? Math.min(room / p.w * zoom, wide / p.w) : room / p.w * zoom); this.#size(p); if (p.state) { this.#drop(p); if (p.near) this.#draw(p); } }
@@ -198,7 +199,7 @@ export class PdfReader {
       if (!span || span[1] <= span[0]) continue;
       const r = this.#range(p, ...span);
       const size = (c) => ({ ...c, width: c.right - c.left, height: c.bottom - c.top }), rs = r ? rows(tidy(pieces(r).map(size))).map(size) : [], fancy = x.pen && x.pen !== 'line';
-      if (fancy) { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('class', 'pen'); v.append(stroke(rs.map((c) => ({ left: c.left - o.left, right: c.right - o.left, top: c.top - o.top, bottom: c.bottom - o.top, width: c.width, height: c.height })), { pen: x.pen, ink: x.ink, id: x.id, lit: x.lit, noted: !!x.note })); box.append(v); }
+      if (fancy) { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('class', 'pen'); v.append(stroke(rs.map((c) => ({ left: c.left - o.left, right: c.right - o.left, top: c.top - o.top, bottom: c.bottom - o.top, width: c.width, height: c.height })), { pen: x.pen, ink: x.ink, id: x.id, say: (x.quote ?? '').replace(/\s/g, ''), lit: x.lit, noted: !!x.note })); box.append(v); }
       for (const c of rs) {
         if (c.width < 1) continue;
         const i = document.createElement('i');
@@ -290,4 +291,18 @@ export class PdfReader {
     }
   }
   endFind() { this.finding = null; }
+  // 这几句前后各几句，凑成一段
+  async around(xs) {
+    const out = new Map(), pages = new Map(), tight = (s) => String(s).replace(/\s+/g, ' ').trim(); for (const x of xs.slice(0, 300)) { const k = x.loc?.page; if (!(k >= 0)) continue; try {
+      if (!pages.has(k)) pages.set(k, tight(rejoin(untie((await (await this.pdf.getPage(k + 1)).getTextContent()).items.map((i) => (i.str ?? '') + (i.hasEOL ? '\n' : '')).join(''))))); const t = pages.get(k), q = tight(x.quote), i = t.indexOf(q); if (i < 0) continue;
+      const ends = /[。！？.!?；;]["”’」』）)]*/g, cuts = [0]; for (let m; (m = ends.exec(t));) cuts.push(m.index + m[0].length); cuts.push(t.length); const a = cuts.filter((c) => c <= i && c >= i - 260)[0] ?? i, b = cuts.filter((c) => c >= i + q.length && c <= i + q.length + 260).at(-1) ?? i + q.length; out.set(x.id, t.slice(a, b).trim());
+    } catch { /* 这一页读不出字 */ } } return out;
+  }
+  // 眼前这一章的全文：目录说得清就照目录，说不清就取前后各十页
+  async section(loc) {
+    const now = Math.max(0, (this.page()?.key.slice(1) ?? loc?.page ?? 0) | 0), n = this.pdf.numPages, flat = (l) => (l ?? []).flatMap((t) => [t, ...flat(t.subitems ?? t.kids ?? [])]), marks = [];
+    for (const t of flat(this.toc).slice(0, 200)) { try { const d = typeof t.dest === 'string' ? await this.pdf.getDestination(t.dest) : t.dest, p = t.loc?.page ?? (d?.[0] == null ? null : typeof d[0] === 'number' ? d[0] : await this.pdf.getPageIndex(d[0])); if (p != null) marks.push([p, t.label ?? t.title ?? '']); } catch { /* 这一条指不到哪 */ } }
+    marks.sort((a, b) => a[0] - b[0]); const i = marks.findLastIndex(([p]) => p <= now), from = i >= 0 ? marks[i][0] : Math.max(0, now - 10), to = Math.min(n - 1, i >= 0 ? Math.max(from, (marks.find(([p]) => p > now)?.[0] ?? n) - 1) : now + 10, from + 60); let text = '';
+    for (let k = from; k <= to; k++) text += (await (await this.pdf.getPage(k + 1)).getTextContent()).items.map((x) => (x.str ?? '') + (x.hasEOL ? '\n' : '')).join('') + '\n'; return { text: rejoin(untie(text)), chapter: i >= 0 ? marks[i][1] : `第 ${from + 1} 到 ${to + 1} 页` };
+  }
 }

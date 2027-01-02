@@ -3,6 +3,9 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 const KINDS = { epub: 'book', mobi: 'book', azw3: 'book', azw: 'book', fb2: 'book', fbz: 'book', cbz: 'book', txt: 'txt', pdf: 'pdf' };
 
+// 导图的形式、节点的样子、手拖过的位置
+const FORMS = new Set(['vine', 'side', 'river', 'star', 'ring', 'paste']), LOOKS = new Set(['line', 'big', 'hand', 'slip', 'old', 'pic', 'card', 'bit']);
+const pins = (p, num) => { const o = {}; for (const f of FORMS) if (Array.isArray(p[f]) && p[f].length === 2 && p[f].every(Number.isFinite)) o[f] = p[f].map(num); return Object.keys(o).length ? o : undefined; };
 class Store {
   constructor(dir) {
     this.dir = dir;
@@ -54,7 +57,7 @@ class Store {
   patchBook(id, patch) {
     const b = this.data.books[id];
     if (!b) return null;
-    for (const k of ['title', 'author', 'art', 'loc', 'fraction', 'chapter', 'bookmarks', 'opened', 'parsed', 'removed', 'memo', 'glosses', 'journal', 'signed', 'en', 'paper', 'pencil', 'lead', 'leadAt', 'poem', 'isbn', 'look', 'face'])
+    for (const k of ['title', 'author', 'art', 'loc', 'fraction', 'chapter', 'bookmarks', 'opened', 'parsed', 'removed', 'memo', 'glosses', 'journal', 'signed', 'en', 'paper', 'pencil', 'lead', 'leadAt', 'poem', 'isbn', 'look', 'face', 'rest', 'cate'])
       if (k in patch) b[k] = patch[k];
     this.touch();
     return b;
@@ -63,7 +66,7 @@ class Store {
   addTime(day, id, sec) {
     const b = this.data.books[id]; sec = Math.min(60, Math.max(0, Number(sec) || 0));
     if (!b || b.source !== 'local' || !sec) return;
-    const d = ((this.data.time ??= {})[day] ??= {}); d[id] = (d[id] || 0) + sec; this.touch();
+    const d = ((this.data.time ??= {})[day] ??= {}); d[id] = (d[id] || 0) + sec; const h = ((this.data.hours ??= {})[day] ??= {}), k = new Date().getHours(); h[k] = (h[k] || 0) + sec; this.touch();
   }
   bookDays(id) { const out = {}; for (const [d, m] of Object.entries(this.data.time ?? {})) if (m[id] > 0) out[d] = m[id]; return out; }
   // 生词本：一个词一条，见过的句子最多留六处；known 是标过“认识了”的，难词也不再注
@@ -98,10 +101,10 @@ class Store {
     const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', num = (v) => Number.isFinite(v) ? Math.round(Math.max(-1e6, Math.min(1e6, v))) : undefined, maps = this.data.maps ??= {};
     if (!m || !Array.isArray(m.nodes) || !Array.isArray(m.links) || m.nodes.length > 3000 || m.links.length > 9000) throw new Error('这张图不完整');
     const id = /^[\w-]{1,64}$/.test(m.id ?? '') ? m.id : crypto.randomUUID(), old = maps[id], ids = new Set(), board = m.what === 'board';
-    const nodes = m.nodes.filter((n) => n && /^[\w-]{1,64}$/.test(n.id) && !ids.has(n.id) && ids.add(n.id)).map((n) => ({ id: n.id, t: str(n.t, 8000), x: num(n.x), y: num(n.y), tone: str(n.tone, 12) || undefined, g: str(n.g, 320) || undefined, fold: n.fold === true || undefined, slim: typeof n.slim === 'boolean' ? n.slim : undefined, ...(board && { h: str(n.h, 300) || undefined, hl: Array.isArray(n.hl) ? n.hl.filter((r) => Array.isArray(r) && r.length === 2 && r.every((v) => Number.isInteger(v) && v >= 0 && v <= 8000) && r[1] > r[0]).slice(0, 200) : undefined, k: str(n.k, 8) || undefined, from: str(n.from, 320) || undefined, way: str(n.way, 20) || undefined, a: str(n.a, 20000) || undefined, sig: str(n.sig, 20) || undefined }), ...(n.ex ? { ex: str(n.ex, 80), q: str(n.q, 8000), note: str(n.note, 8000), b: str(n.b, 80), title: str(n.title, 300), author: str(n.author, 300), ch: str(n.ch, 300), loc: n.loc, art: str(n.art, 20), plate: str(n.plate, 12) } : {}) }));
+    const nodes = m.nodes.filter((n) => n && /^[\w-]{1,64}$/.test(n.id) && !ids.has(n.id) && ids.add(n.id)).map((n) => ({ id: n.id, t: str(n.t, 8000), x: num(n.x), y: num(n.y), tone: str(n.tone, 12) || undefined, g: str(n.g, 320) || undefined, fold: n.fold === true || undefined, slim: typeof n.slim === 'boolean' ? n.slim : undefined, as: LOOKS.has(n.as) ? n.as : undefined, pl: /^[a-z]{1,12}$/.test(n.pl ?? '') ? n.pl : undefined, s: Number.isInteger(n.s) && n.s && Math.abs(n.s) < 5 ? n.s : undefined, p: !board && n.p && typeof n.p === 'object' ? pins(n.p, num) : undefined, c: n.ex ? str(n.c, 2400) || undefined : undefined, ...(board && { h: str(n.h, 300) || undefined, hl: Array.isArray(n.hl) ? n.hl.filter((r) => Array.isArray(r) && r.length === 2 && r.every((v) => Number.isInteger(v) && v >= 0 && v <= 8000) && r[1] > r[0]).slice(0, 200) : undefined, k: str(n.k, 8) || undefined, from: str(n.from, 320) || undefined, way: str(n.way, 20) || undefined, a: str(n.a, 20000) || undefined, sig: str(n.sig, 20) || undefined }), ...(n.ex ? { ex: str(n.ex, 80), q: str(n.q, 8000), note: str(n.note, 8000), b: str(n.b, 80), title: str(n.title, 300), author: str(n.author, 300), ch: str(n.ch, 300), loc: n.loc, art: str(n.art, 20), plate: str(n.plate, 12) } : {}) }));
     const links = m.links.filter((l) => l && ids.has(l.a) && ids.has(l.b) && l.a !== l.b).map((l) => ({ id: str(l.id, 64), a: l.a, b: l.b, t: str(l.t, 200) || undefined, i: board && l.i === 1 ? 1 : undefined, sa: board && ['t', 'b', 'l'].includes(l.sa) ? l.sa : undefined, sb: board && ['t', 'r', 'b'].includes(l.sb) ? l.sb : undefined }));
     const used = new Set(), groups = board && Array.isArray(m.groups) ? m.groups.filter((g) => g && Array.isArray(g.ids)).slice(0, 300).map((g) => ({ id: str(g.id, 64), name: str(g.name, 120), tone: str(g.tone, 12) || undefined, ids: g.ids.filter((i) => ids.has(i) && !used.has(i) && used.add(i)) })).filter((g) => g.ids.length) : undefined;
-    maps[id] = { id, what: board ? 'board' : 'map', bookId: str(m.bookId, 80), name: str(m.name, 120), kind: board && m.kind !== 'flow' ? 'free' : 'flow', dir: m.dir === 'c' ? 'c' : 'r', auto: !board && m.auto === true, slim: m.slim === true, seen: Array.isArray(m.seen) ? m.seen.filter((k) => typeof k === 'string').slice(0, 9000) : [], nodes, links, ...(groups && { groups }), view: m.view && [m.view.x, m.view.y, m.view.z].every(Number.isFinite) ? { x: m.view.x, y: m.view.y, z: m.view.z } : undefined, created: old?.created ?? Date.now(), updated: Date.now() };
+    maps[id] = { id, what: board ? 'board' : 'map', bookId: str(m.bookId, 80), name: str(m.name, 120), form: !board && FORMS.has(m.form) ? m.form : undefined, kind: board && m.kind !== 'flow' ? 'free' : 'flow', dir: m.dir === 'c' ? 'c' : 'r', auto: !board && m.auto === true, slim: m.slim === true, seen: Array.isArray(m.seen) ? m.seen.filter((k) => typeof k === 'string').slice(0, 9000) : [], nodes, links, ...(groups && { groups }), view: m.view && [m.view.x, m.view.y, m.view.z].every(Number.isFinite) ? { x: m.view.x, y: m.view.y, z: m.view.z } : undefined, created: old?.created ?? Date.now(), updated: Date.now() };
     this.touch(); return maps[id];
   }
   // 文章：正文是一棵 JSON，骨架由界面那边管；这里只看大小和外壳
@@ -112,6 +115,14 @@ class Store {
     const x = all[e.id] = { id: e.id, bookId: str(e.bookId, 80), title: str(e.title, 300), brief: str(e.brief, 200), n: Math.max(0, Math.round(Number(e.n) || 0)), art: str(e.art, 20), doc: e.doc, cards: ids(e.cards), refs: ids(e.refs), ...(e.note === true ? { note: true, gone: ids(e.gone) } : {}), created: all[e.id]?.created ?? (Number(e.created) || Date.now()), updated: Date.now() };
     this.touch(); return x;
   }
+  // 对勘：一行两句，标的是第几个字到第几个字
+  putDuel(d) {
+    const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '', all = this.data.duels ??= {}, ok = (i) => typeof i === 'string' && i.length > 0 && i.length <= 80; if (!/^[\w-]{1,64}$/.test(d?.id ?? '') || !Array.isArray(d.rows) || d.rows.length > 500) throw new Error('这份对勘不完整');
+    const cell = (c) => c && typeof c === 'object' ? { ...(ok(c.ex) ? { ex: c.ex } : {}), t: str(c.t, 20000), m: (Array.isArray(c.m) ? c.m : []).filter((m) => Array.isArray(m) && Number.isInteger(m[0]) && Number.isInteger(m[1]) && m[0] >= 0 && m[1] > m[0] && ['y', 'u'].includes(m[2])).slice(0, 400).map((m) => m.slice(0, 3)), ...(c.g ? { g: str(c.g, 4000) } : {}), ...(c.hide === true ? { hide: true } : {}), ...(c.re ? { re: str(c.re, 4000) } : {}) } : null;
+    const x = all[d.id] = { id: d.id, name: str(d.name, 120), l: str(d.l, 60), r: str(d.r, 60), rows: d.rows.filter((r) => r && /^[\w-]{1,64}$/.test(r.id ?? '')).map((r) => ({ id: r.id, q: str(r.q, 2000), note: str(r.note, 8000), l: cell(r.l), r: cell(r.r) })), created: all[d.id]?.created ?? Date.now(), updated: Number(d.updated) || Date.now() };
+    this.touch(); return x;
+  }
+  dropDuel(id) { const d = this.data.duels?.[id]; if (!d) return null; delete this.data.duels[id]; this.touch(); return d; }
   dropEssay(id) { const e = this.data.essays?.[id]; if (!e) return null; delete this.data.essays[id]; this.touch(); return e; }
   // 文章里的图：按内容起名，同一张只存一份
   addPic(bytes) {
